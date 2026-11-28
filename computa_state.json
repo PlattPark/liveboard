@@ -34,8 +34,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-11-23T19:29:15.749Z",
-    "oz": 782.0,
-    "pints": 47.0
+    "oz": 798.0,
+    "pints": 48.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-11-23T19:29:15.749Z",
@@ -49,8 +49,8 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-11-23T19:29:15.749Z",
-    "oz": 2206.0,
-    "pints": 132.0
+    "oz": 2270.0,
+    "pints": 136.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -59,8 +59,8 @@
    },
    "Phaded": {
     "base": "2026-11-23T19:29:15.749Z",
-    "oz": 942.0,
-    "pints": 55.0
+    "oz": 958.0,
+    "pints": 56.0
    },
    "Half Acre Waybird": {
     "base": "2026-11-21T22:07:10+00:00",
@@ -68,9 +68,9 @@
     "pints": 0
    },
    "Plattmosphere": {
-    "base": "2026-11-28T22:17:12+00:00",
-    "oz": 32.0,
-    "pints": 2.0
+    "base": "2026-11-28T23:03:27+00:00",
+    "oz": 0,
+    "pints": 0
    },
    "Platt Park Porter": {
     "base": "2026-11-23T19:29:15.749Z",
@@ -83,7 +83,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-11-28T22:48:00+00:00",
+  "orders_since": "2026-11-28T23:03:27+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
