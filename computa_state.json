@@ -19,8 +19,8 @@
   "ledger": {
    "Platty Lite": {
     "base": "2026-11-23T19:29:15.749Z",
-    "oz": 3558.0,
-    "pints": 208.0
+    "oz": 3574.0,
+    "pints": 209.0
    },
    "Astronaut Amber": {
     "base": "2026-11-23T19:29:15.749Z",
@@ -79,11 +79,11 @@
    },
    "Verboten Stealth Haze": {
     "base": "2026-11-29T03:46:25+00:00",
-    "oz": 16.0,
-    "pints": 1.0
+    "oz": 32.0,
+    "pints": 2.0
    }
   },
-  "orders_since": "2026-11-29T17:05:24+00:00",
+  "orders_since": "2026-11-29T18:52:31+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
