@@ -39,8 +39,8 @@
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-11-23T19:29:15.749Z",
-    "oz": 778.0,
-    "pints": 43.0
+    "oz": 810.0,
+    "pints": 45.0
    },
    "Witbier": {
     "base": "2026-11-23T19:29:15.749Z",
@@ -74,8 +74,8 @@
    },
    "Platt Park Porter": {
     "base": "2026-11-23T19:29:15.749Z",
-    "oz": 1322.0,
-    "pints": 77.0
+    "oz": 1338.0,
+    "pints": 78.0
    },
    "Verboten Stealth Haze": {
     "base": "2026-11-29T23:04:00+00:00",
@@ -83,7 +83,7 @@
     "pints": 2.0
    }
   },
-  "orders_since": "2026-11-30T03:19:08+00:00",
+  "orders_since": "2026-11-30T03:49:20+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
