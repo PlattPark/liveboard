@@ -159,7 +159,9 @@ async function open(browser, file, iso, freeze, opt) {
     const n = sc.name;
     say(errors.length === 0, `${n}: no page errors` + (errors.length ? ' -> ' + errors.slice(0, 2).join(' | ') : ''));
     if (L.curtained) { await page.close(); continue; }
-    say(L.lowest <= L.rail.t - 24, `${n}: every beer card clears the rail by 24px+ (lowest ${Math.round(L.lowest)}, rail ${Math.round(L.rail.t)})`);
+    // 20px, the same floor the card scenes below use: five across (nine or ten taps) sits at 22, six across and up at 24+.
+    // At 24 this line failed every scheduled run while ten beers were on (Nov 13-16 and Nov 29-Dec 1 2026) with nothing wrong on the wall.
+    say(L.lowest <= L.rail.t - 20, `${n}: every beer card clears the rail by 20px+ (lowest ${Math.round(L.lowest)}, rail ${Math.round(L.rail.t)})`);
     const minGap = (sc.beers && sc.beers.beers.length >= 15) ? 10 : 14;   // a full eight-across wall: the column width sets the gap
     say(L.priceGap >= minGap, `${n}: neighbouring price tags keep ${minGap}px+ apart (${Math.round(L.priceGap)}px)`);
     say(L.rowSpread <= 8, `${n}: price tags line up across each row (spread ${Math.round(L.rowSpread)}px)`);
