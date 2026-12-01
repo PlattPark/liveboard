@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- built 2026-12-01T15:46Z from src @ 1f8ede7 - GENERATED FILE: edit src/, never this -->
+<!DOCTYPE html><!-- built 2026-12-01T17:00Z from src @ 254eb14 - GENERATED FILE: edit src/, never this -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -567,10 +567,14 @@ function render(s){
   const floor=$('floor');
   (function(){
     const n=s.beers.length;
-    const cols = n<=6 ? Math.max(n,1) : Math.ceil(n/2);
+    // Dec 1 2026: the card (6-card.js) hangs in the cell the tanks leave empty. An even count leaves none, so while a
+    // card is up the floor gets one more column and the card takes the pair of cells at the end of the second row.
+    const pair = n>6 && !!window.__cardSpan && window.__cardSpan(n)===2;
+    const cols = n<=6 ? Math.max(n,1) : Math.ceil(n/2) + (pair?1:0);
     floor.style.gridTemplateColumns='repeat('+cols+','+(n>=15?'minmax(0,1fr)':'1fr')+')';
     floor.classList.toggle('dense', n>=15);
     floor.classList.toggle('single',n<=6);
+    floor.classList.toggle('across6', n>6 && cols>=6);      // six or more across: the type sizes in 3-fit.css go by this (it used to be "an 11th tank")
     // prune tanks for beers no longer in the feed
     const ids=new Set(s.beers.map(b=>'u-'+b.id));
     [...floor.querySelectorAll('.unit')].forEach(u=>{ if(!ids.has(u.id)) u.remove(); });
@@ -776,17 +780,30 @@ function renderAlso(list){
     for(var i=0;i<list.length;i++){ if(isC(list[i])){ firstC=i; break; } }
     if(firstC>=0){ var ciders=list.filter(isC), rest=list.filter(function(it){ return !isC(it); });
       list = rest.slice(0, firstC).concat(ciders, rest.slice(firstC)); } })();
-  var html = '<div class="side-h">Also pouring</div>';
+  var html = '<div class="side-h">Also pouring</div>', more = 0;
   list.forEach(function(it){
     var sub = esc(it.sub||'').replace(/\s*\u00b7\s*/g, ' &middot; ');
     var frozen = /frozen/i.test(it.name||'');
     if(frozen) sub = sub.replace(/ &middot; /g, '<br>');
+    // Dec 1 2026: a category with more under it than its line holds (the four hot cocktails) is a list - one drink to a
+    // line, the price up beside the first. Run together they wrapped mid-name, five lines deep, the dots left hanging.
+    // The line under a name is about 228px less its price (15px a character) and the type runs about 8.2px a letter.
+    // One-word names (red, white, rose) still run together: they wrap cleanly and take less room that way.
+    var parts = String(it.sub||'').split('\u00b7').map(function(p){ return p.trim(); }).filter(Boolean);
+    var listed = !frozen && parts.length>1 && parts.some(function(p){ return /\s/.test(p); }) &&
+                 parts.join(' \u00b7 ').length*8.2 > 228 - 15*String(it.price||'').length;
+    if(listed) sub = parts.map(esc).join('<br>');
+    if(listed || frozen) more += Math.max(0, parts.length-1);
     var slug = String(it.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-    html += '<div class="s-item' + (frozen?' frozen':'') + '" id="s-' + slug + '"><span class="s-name">' + esc(it.name) + '</span>' +
-            '<div class="s-row"><span class="s-flavor"' + (frozen?' id="sFlavor"':'') + '>' + sub + '</span><span class="s-price">' + esc(it.price||'') + '</span></div></div>';
+    var flavor = '<span class="s-flavor"' + (frozen?' id="sFlavor"':'') + '>' + sub + '</span>', price = '<span class="s-price">' + esc(it.price||'') + '</span>';
+    html += '<div class="s-item' + (frozen?' frozen':'') + (listed?' listed':'') + '" id="s-' + slug + '"><span class="s-name">' + esc(it.name) + '</span>' +
+            '<div class="s-row">' + (listed ? price + flavor : flavor + price) + '</div></div>';
   });
   html += '<div class="s-foot">Full bar &middot; NA options too</div>';
   side.innerHTML = html;
+  // Seven one-line rows are what fits above the ranger at his full size (a row is about 69px, an extra line 22).
+  // Past that the rows close up a little (css: .side.tight) before he has to give up any height (7-seat.js).
+  side.classList.toggle('tight', list.length*69 + more*22 > 500);
 }
 
 let _tapSeen = null;   // a changed file has to look the same on two checks in a row before the wall acts on it
@@ -983,18 +1000,18 @@ body.bn .ranger{transform:translate(257px,72px)}
 
 /* Oct 27 2026: 11-14 taps go six across - the 5-across sizes overlapped prices and cut names on the ProDesk
    (Windows draws text a little wider than the test browser). Six-across gets its own sizes, with room to spare. */
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name{font-size:29px;height:62px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name.longname{font-size:23px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name.xlongname{font-size:21px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .note{font-size:20px;max-width:205px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .note.long{font-size:18px;max-width:210px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .taste{font-size:18px;max-width:210px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .taste.long{font-size:16.5px;max-width:214px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price{font-size:19px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .p10b{font-size:16.5px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .p10{font-size:12.5px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .abv{font-size:14.5px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .sep{font-size:12px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name{font-size:29px;height:62px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name.longname{font-size:23px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name.xlongname{font-size:21px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .note{font-size:20px;max-width:205px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .note.long{font-size:18px;max-width:210px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .taste{font-size:18px;max-width:210px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .taste.long{font-size:16.5px;max-width:214px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price{font-size:19px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .p10b{font-size:16.5px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .p10{font-size:12.5px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .abv{font-size:14.5px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .sep{font-size:12px}
 
 /* A full wall (15+ taps, eight across): price tags sized to their column - they overlapped at the regular size */
 .floor.dense .plate .price{font-size:15px}
@@ -1008,6 +1025,18 @@ body.bn .ranger{transform:translate(257px,72px)}
 /* Nov 4 2026: Also Pouring slides right into the open space by the screen edge, so the last tank column never crowds it
    (seen on the ProDesk with 11 taps: Tropical Snow Dance ran into the panel) */
 .side{translate:70px 0}
+/* Dec 1 2026: Also Pouring with an eighth row (Hot Cocktails) and a list under one.
+   .listed  a category with several drinks under it: one to a line, the price up beside the first (0-app.js renderAlso).
+            The price floats, so only the first line gives up room to it and a long name gets the card's full width.
+   .tight   more than seven rows' worth: the rows close up 4px top and bottom (and the card's own edges a little) so
+            the card ends higher and the ranger under it keeps more of his height - 87% with today's eight rows and
+            four hot cocktails, where the old spacing left him 60%. */
+.s-item.listed .s-row{display:block}
+.s-item.listed .s-price{float:right;margin-left:8px;line-height:20px}   /* shorter than one line of drinks (21.85px): at 22 it reached a hair into the second line and a long name there wrapped */
+.s-item.listed .s-flavor{display:block}
+.side.tight{padding-top:13px;padding-bottom:12px}
+.side.tight .s-item{padding:4px 0 5px}
+.side.tight .s-foot{margin-top:8px}
 /* Nov 6 2026: the fitter (4-fittext.js) scales a price tag to its card - a transform needs a block-level box */
 .plate .price .tag{display:inline-block;white-space:nowrap}
 
@@ -1032,27 +1061,27 @@ body.bn .ranger{transform:translate(257px,72px)}
 #floor:not(.dense) .plate .price .tag .p10b, #floor:not(.dense) .plate .price .tag.has10 .p10b{font-size:29px}
 #floor:not(.dense) .plate .price .tag .p10, #floor:not(.dense) .plate .price .tag.has10 .p10{font-size:18px}
 /* six across (11-14 taps) */
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name{font-size:39px;height:74px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name.longname{font-size:32px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name.xlongname{font-size:27px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .note{font-size:26px;max-width:100%}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .note.long{font-size:23px;max-width:100%}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .taste{font-size:23px;max-width:100%}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .taste.long{font-size:21px;max-width:100%}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag, #floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag.has10{font-size:28px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag .p10b, #floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag.has10 .p10b{font-size:24px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag .p10, #floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag.has10 .p10{font-size:16px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name{font-size:39px;height:74px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name.longname{font-size:32px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name.xlongname{font-size:27px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .note{font-size:26px;max-width:100%}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .note.long{font-size:23px;max-width:100%}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .taste{font-size:23px;max-width:100%}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .taste.long{font-size:21px;max-width:100%}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag, #floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag.has10{font-size:28px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag .p10b, #floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag.has10 .p10b{font-size:24px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag .p10, #floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag.has10 .p10{font-size:16px}
 /* never let a long description grow a card into the ticker: two lines max (the fitter shrinks it first; this only trims what's left) */
 #floor .plate .taste{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 #floor .plate .note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 #floor:not(.dense) .plate .name{height:78px}
 /* five across (7-10 taps): one step down from the ceiling above - the longest guest names wrap to two lines here */
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .name{font-size:44px;height:74px}
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .name.longname{font-size:36px}
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .name.xlongname{font-size:31px}
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .note{font-size:27px}
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .taste{font-size:24px}
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .taste.long{font-size:22px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .name{font-size:44px;height:74px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .name.longname{font-size:36px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .name.xlongname{font-size:31px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .note{font-size:27px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .taste{font-size:24px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .taste.long{font-size:22px}
 /* Nov 6 2026: beer names in brand coral - each beer reads as its own item; matches the logo and the Also Pouring header */
 #floor .plate .name{color:#f0553d !important}   /* !important: the dark-mode script paints names cream inline */
 /* the TV never needs a mouse pointer */
@@ -1622,6 +1651,23 @@ html.holiday.hollights .side::after{bottom:-86px;background:url("data:image/svg+
 .promo.tight .promo-h{font-size:20px;letter-spacing:1px}
 .promo.tight .promo-l{font-size:20px;margin-bottom:7px}
 .promo.tight .promo-f{font-size:13px;letter-spacing:.8px}
+/* an even count (8, 10, 12): the floor has one more column while a card is up and the card takes the two cells at
+   the end of the second row (js/6-card.js). Twice the room: each offer sits on one line, the type goes up a size, and
+   the foot's two facts (the deadline, when the bonus cards are good) get a line each instead of running together.
+   The TV's Windows browser sets type about 5% wider than the test one: at these sizes the longest offer has 50px to
+   spare here (ten taps) and 55px at twelve, so it stays on its line there too. tools/check.js tries both widths. */
+.promo-f i{font-style:normal}
+.promo.wide{grid-column:span 2;width:94%;max-width:470px;padding:18px 22px 15px}
+.promo.wide .promo-h{font-size:29px;letter-spacing:2px;padding-bottom:9px;margin-bottom:12px}
+.promo.wide .promo-l{font-size:26px;margin-bottom:8px}
+.promo.wide .promo-f{font-size:15.5px;letter-spacing:1px;margin-top:12px}
+.promo.wide .promo-f span{display:block}
+.promo.wide .promo-f i{display:none}
+/* twelve beers: seven columns, so the pair of cells is narrower */
+.promo.wide.tight{padding:15px 18px 13px}
+.promo.wide.tight .promo-h{font-size:24px;letter-spacing:1.5px}
+.promo.wide.tight .promo-l{font-size:22px;margin-bottom:7px}
+.promo.wide.tight .promo-f{font-size:14px;letter-spacing:.9px}
 </style>
 <script id="card">/* THE CARD (Nov 18 2026): one plain card in the tank space the wall isn't using.
    An odd number of beers leaves one cell of the grid empty - 11 beers, 12 spaces. That space can carry the one
@@ -1633,9 +1679,15 @@ html.holiday.hollights .side::after{bottom:-86px;background:url("data:image/svg+
                "foot":  "Through Dec 24 · bonus cards good Jan 2 – Mar 31",
                "wire":  "gift cards · buy $50, get a $10 bonus card · buy $100, get $25 · through Dec 24",
                "from": "2026-11-27", "until": "2026-12-24" }
-   No card in the file, outside its dates, an even number of beers (no free space), fifteen or more beers (cells too
-   small), or the doors closed = nothing is drawn. The ticker line follows the same dates and needs no free space.
-   Dates are Denver days, inclusive. Amounts ($50) are set in the price face automatically. */
+   No card in the file, outside its dates, or the doors closed = nothing is drawn. The ticker line follows the same
+   dates and needs no free space. Dates are Denver days, inclusive. Amounts ($50) are set in the price face automatically.
+
+   Dec 1 2026 - it has a place at every count from 7 to 13. It used to hang only when the count was odd, so the gift
+   card sign came off the wall on Nov 29 when a beer was 86'd and eleven taps became ten. Now an even count (8, 10, 12)
+   gets one more column while a card is up, and the card takes the two cells that leaves at the end of the second row -
+   wider, type a size up. Ten taps with a card are laid out six across, the way eleven are. 0-app.js asks __cardSpan
+   how many cells the card wants before it sets the columns. Not at 6 or fewer (one row of big tanks) or at 14 and
+   up (the tanks are already as small as they go); the ticker carries it there. */
 (function(){
   function today(){
     try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Denver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
@@ -1650,6 +1702,14 @@ html.holiday.hollights .side::after{bottom:-86px;background:url("data:image/svg+
     return c;
   }
   window.__cardLive=live;
+  // cells the card takes at this count: 1 = the cell an odd count leaves over, 2 = the pair one more column makes on an even count, 0 = no card
+  function span(n){
+    if(!live()) return 0;
+    if(n>=7 && n<=13 && n%2===1) return 1;
+    if(n>=8 && n<=12 && n%2===0) return 2;
+    return 0;
+  }
+  window.__cardSpan=span;
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
   function money(s,tag){ return esc(s).replace(/\$\d+(?:\.\d\d)?/g,'<'+tag+'>$&</'+tag+'>'); }
 
@@ -1657,13 +1717,13 @@ html.holiday.hollights .side::after{bottom:-86px;background:url("data:image/svg+
     var floor=document.getElementById('floor'); if(!floor) return;
     var el=document.getElementById('promoCard');
     var c=live(), n=((s&&s.beers)||[]).length;
-    var room = n>=7 && n<15 && n%2===1;                     // two rows, one cell left over, cells still card-sized
-    if(!c || !room || document.body.classList.contains('curtained')){ if(el) el.remove(); return; }
+    var cells=span(n);
+    if(!c || !cells || document.body.classList.contains('curtained')){ if(el) el.remove(); return; }
     var html='<div class="promo-h">'+esc(c.title)+'</div>'
       +(Array.isArray(c.lines)?c.lines:[]).slice(0,3).map(function(l){ return '<div class="promo-l">'+money(l,'b')+'</div>'; }).join('')
-      +(c.foot?'<div class="promo-f">'+esc(c.foot)+'</div>':'');
+      +(c.foot?'<div class="promo-f">'+String(c.foot).split(/\s+\u00b7\s+/).map(function(f){ return '<span>'+esc(f)+'</span>'; }).join('<i> \u00b7 </i>')+'</div>':'');   // each fact its own span: the wide card gives them a line apiece
     if(!el){ el=document.createElement('div'); el.id='promoCard'; }
-    el.className='promo'+(n>=13?' tight':'');
+    el.className='promo'+(cells===2?' wide':'')+(n>=12?' tight':'');      // seven across from twelve up (twelve with a card, thirteen without)
     if(el.__html!==html){ el.innerHTML=html; el.__html=html; }
     if(floor.lastElementChild!==el) floor.appendChild(el);   // always the last cell, whatever order the tanks arrived in
   }
