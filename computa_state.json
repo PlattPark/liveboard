@@ -34,8 +34,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-11-30T20:01:02.530Z",
-    "oz": 64.0,
-    "pints": 4.0
+    "oz": 80.0,
+    "pints": 5.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-11-30T20:01:02.530Z",
@@ -44,12 +44,12 @@
    },
    "Witbier": {
     "base": "2026-11-30T20:01:02.530Z",
-    "oz": 80.0,
-    "pints": 5.0
+    "oz": 96.0,
+    "pints": 6.0
    },
    "Tropical Snow Dance": {
     "base": "2026-11-30T20:01:02.530Z",
-    "oz": 138.0,
+    "oz": 148.0,
     "pints": 8.0
    },
    "Nadare": {
@@ -79,11 +79,11 @@
    },
    "Verboten Stealth Haze": {
     "base": "2026-12-01T00:06:00+00:00",
-    "oz": 0,
-    "pints": 0
+    "oz": 16.0,
+    "pints": 1.0
    }
   },
-  "orders_since": "2026-12-01T02:09:35+00:00",
+  "orders_since": "2026-12-01T02:39:55+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
