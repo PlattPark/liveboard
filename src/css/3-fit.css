@@ -72,18 +72,18 @@ body.bn .ranger{transform:translate(257px,72px)}
 
 /* Oct 27 2026: 11-14 taps go six across - the 5-across sizes overlapped prices and cut names on the ProDesk
    (Windows draws text a little wider than the test browser). Six-across gets its own sizes, with room to spare. */
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name{font-size:29px;height:62px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name.longname{font-size:23px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name.xlongname{font-size:21px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .note{font-size:20px;max-width:205px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .note.long{font-size:18px;max-width:210px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .taste{font-size:18px;max-width:210px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .taste.long{font-size:16.5px;max-width:214px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price{font-size:19px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .p10b{font-size:16.5px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .p10{font-size:12.5px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .abv{font-size:14.5px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .sep{font-size:12px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name{font-size:29px;height:62px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name.longname{font-size:23px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name.xlongname{font-size:21px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .note{font-size:20px;max-width:205px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .note.long{font-size:18px;max-width:210px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .taste{font-size:18px;max-width:210px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .taste.long{font-size:16.5px;max-width:214px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price{font-size:19px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .p10b{font-size:16.5px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .p10{font-size:12.5px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .abv{font-size:14.5px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .sep{font-size:12px}
 
 /* A full wall (15+ taps, eight across): price tags sized to their column - they overlapped at the regular size */
 .floor.dense .plate .price{font-size:15px}
@@ -97,6 +97,18 @@ body.bn .ranger{transform:translate(257px,72px)}
 /* Nov 4 2026: Also Pouring slides right into the open space by the screen edge, so the last tank column never crowds it
    (seen on the ProDesk with 11 taps: Tropical Snow Dance ran into the panel) */
 .side{translate:70px 0}
+/* Dec 1 2026: Also Pouring with an eighth row (Hot Cocktails) and a list under one.
+   .listed  a category with several drinks under it: one to a line, the price up beside the first (0-app.js renderAlso).
+            The price floats, so only the first line gives up room to it and a long name gets the card's full width.
+   .tight   more than seven rows' worth: the rows close up 4px top and bottom (and the card's own edges a little) so
+            the card ends higher and the ranger under it keeps more of his height - 87% with today's eight rows and
+            four hot cocktails, where the old spacing left him 60%. */
+.s-item.listed .s-row{display:block}
+.s-item.listed .s-price{float:right;margin-left:8px;line-height:20px}   /* shorter than one line of drinks (21.85px): at 22 it reached a hair into the second line and a long name there wrapped */
+.s-item.listed .s-flavor{display:block}
+.side.tight{padding-top:13px;padding-bottom:12px}
+.side.tight .s-item{padding:4px 0 5px}
+.side.tight .s-foot{margin-top:8px}
 /* Nov 6 2026: the fitter (4-fittext.js) scales a price tag to its card - a transform needs a block-level box */
 .plate .price .tag{display:inline-block;white-space:nowrap}
 
@@ -121,27 +133,27 @@ body.bn .ranger{transform:translate(257px,72px)}
 #floor:not(.dense) .plate .price .tag .p10b, #floor:not(.dense) .plate .price .tag.has10 .p10b{font-size:29px}
 #floor:not(.dense) .plate .price .tag .p10, #floor:not(.dense) .plate .price .tag.has10 .p10{font-size:18px}
 /* six across (11-14 taps) */
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name{font-size:39px;height:74px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name.longname{font-size:32px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .name.xlongname{font-size:27px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .note{font-size:26px;max-width:100%}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .note.long{font-size:23px;max-width:100%}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .taste{font-size:23px;max-width:100%}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .taste.long{font-size:21px;max-width:100%}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag, #floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag.has10{font-size:28px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag .p10b, #floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag.has10 .p10b{font-size:24px}
-#floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag .p10, #floor:not(.dense):has(> .unit:nth-child(11)) .plate .price .tag.has10 .p10{font-size:16px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name{font-size:39px;height:74px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name.longname{font-size:32px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .name.xlongname{font-size:27px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .note{font-size:26px;max-width:100%}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .note.long{font-size:23px;max-width:100%}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .taste{font-size:23px;max-width:100%}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .taste.long{font-size:21px;max-width:100%}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag, #floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag.has10{font-size:28px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag .p10b, #floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag.has10 .p10b{font-size:24px}
+#floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag .p10, #floor:not(.dense):is(.across6,:has(> .unit:nth-child(11))) .plate .price .tag.has10 .p10{font-size:16px}
 /* never let a long description grow a card into the ticker: two lines max (the fitter shrinks it first; this only trims what's left) */
 #floor .plate .taste{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 #floor .plate .note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 #floor:not(.dense) .plate .name{height:78px}
 /* five across (7-10 taps): one step down from the ceiling above - the longest guest names wrap to two lines here */
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .name{font-size:44px;height:74px}
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .name.longname{font-size:36px}
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .name.xlongname{font-size:31px}
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .note{font-size:27px}
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .taste{font-size:24px}
-#floor:not(.dense):not(:has(> .unit:nth-child(11))) .plate .taste.long{font-size:22px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .name{font-size:44px;height:74px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .name.longname{font-size:36px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .name.xlongname{font-size:31px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .note{font-size:27px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .taste{font-size:24px}
+#floor:not(.dense):not(:is(.across6,:has(> .unit:nth-child(11)))) .plate .taste.long{font-size:22px}
 /* Nov 6 2026: beer names in brand coral - each beer reads as its own item; matches the logo and the Also Pouring header */
 #floor .plate .name{color:#f0553d !important}   /* !important: the dark-mode script paints names cream inline */
 /* the TV never needs a mouse pointer */

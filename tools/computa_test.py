@@ -451,6 +451,32 @@ check("without it only the pint counted", [c.pos_line(n, porter_wall()) for n in
       [("Platt Park Porter", 16, "pint"), None])
 check("and it claims nobody else's button", [c.pos_line(n, reg) for n in ("Collab Crowler", "Phaded", "Taster Paddle")], [None, ("Phaded", 16, "pint"), None])
 
+# ---- 12. Hot Cocktails: one row on Also Pouring with four drinks under it (Dec 1 2026) ----------------------------------
+# The row is a category like the others, so the crew's words have to land on the right thing: "86 honey butter rum" takes
+# one drink off, "hot drinks" means the row, and "cider" still means the cider - not the hot Aperol one.
+def side():
+    return [{"name": "Hot Cocktails", "sub": "Hot Honey Toddy \u00b7 Honey Butter Rum \u00b7 Hot Aperol Cider \u00b7 Mexican Hot Chocolate", "price": "$11\u201312"},
+            {"name": "Dry Cider", "sub": "2 Towns", "price": "$9"}, {"name": "Seasonal Cider", "sub": "apple orange cranberry", "price": "$9"},
+            {"name": "Frozen Drinks", "sub": "Mexican Firing Squad", "price": "$12"}]
+
+def flavor(text):
+    row, fl = c.match_flavor(text, side())
+    return (row["name"], fl) if row else None
+
+check("the row answers to its name", (c.match_also("hot cocktails", side()) or {}).get("name"), "Hot Cocktails")
+check("and to what the crew will call it", [(c.match_also(w, side()) or {}).get("name") for w in ("hot drinks", "hot cocktail", "the hot cocktails")],
+      ["Hot Cocktails"] * 3)
+check("cider is still the cider row", (c.match_also("cider", side()) or {}).get("name"), "Dry Cider")
+check("frozen is still the frozen row", (c.match_also("frozen", side()) or {}).get("name"), "Frozen Drinks")
+check("one drink is found by its name", flavor("honey butter rum"), ("Hot Cocktails", "Honey Butter Rum"))
+check("or by the short word for it", [flavor(w) for w in ("toddy", "aperol", "hot chocolate")],
+      [("Hot Cocktails", "Hot Honey Toddy"), ("Hot Cocktails", "Hot Aperol Cider"), ("Hot Cocktails", "Mexican Hot Chocolate")])
+check("the frozen Mexican one is not mistaken for the hot one", flavor("mexican firing squad"), ("Frozen Drinks", "Mexican Firing Squad"))
+lst = side(); row, fl = c.match_flavor("honey butter rum", lst); c.set_flavors(row, [f for f in c._flavors(row) if f != fl])
+check("86 one and the other three stay", lst[0]["sub"], "Hot Honey Toddy \u00b7 Hot Aperol Cider \u00b7 Mexican Hot Chocolate")
+check("the command itself is read as taking that drink off", c.parse("86 honey butter rum")[:2], ("remove", "honey butter rum"))
+check("and putting one back", c.parse("add honey butter rum to hot cocktails")[:2], ("also_flavor_add", "hot cocktails"))
+
 print("%d passed, %d failed" % (PASS[0], len(FAIL)))
 for f in FAIL:
     print("  FAIL " + f)

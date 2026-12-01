@@ -18,3 +18,20 @@
 .promo.tight .promo-h{font-size:20px;letter-spacing:1px}
 .promo.tight .promo-l{font-size:20px;margin-bottom:7px}
 .promo.tight .promo-f{font-size:13px;letter-spacing:.8px}
+/* an even count (8, 10, 12): the floor has one more column while a card is up and the card takes the two cells at
+   the end of the second row (js/6-card.js). Twice the room: each offer sits on one line, the type goes up a size, and
+   the foot's two facts (the deadline, when the bonus cards are good) get a line each instead of running together.
+   The TV's Windows browser sets type about 5% wider than the test one: at these sizes the longest offer has 50px to
+   spare here (ten taps) and 55px at twelve, so it stays on its line there too. tools/check.js tries both widths. */
+.promo-f i{font-style:normal}
+.promo.wide{grid-column:span 2;width:94%;max-width:470px;padding:18px 22px 15px}
+.promo.wide .promo-h{font-size:29px;letter-spacing:2px;padding-bottom:9px;margin-bottom:12px}
+.promo.wide .promo-l{font-size:26px;margin-bottom:8px}
+.promo.wide .promo-f{font-size:15.5px;letter-spacing:1px;margin-top:12px}
+.promo.wide .promo-f span{display:block}
+.promo.wide .promo-f i{display:none}
+/* twelve beers: seven columns, so the pair of cells is narrower */
+.promo.wide.tight{padding:15px 18px 13px}
+.promo.wide.tight .promo-h{font-size:24px;letter-spacing:1.5px}
+.promo.wide.tight .promo-l{font-size:22px;margin-bottom:7px}
+.promo.wide.tight .promo-f{font-size:14px;letter-spacing:.9px}

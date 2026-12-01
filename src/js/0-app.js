@@ -95,10 +95,14 @@ function render(s){
   const floor=$('floor');
   (function(){
     const n=s.beers.length;
-    const cols = n<=6 ? Math.max(n,1) : Math.ceil(n/2);
+    // Dec 1 2026: the card (6-card.js) hangs in the cell the tanks leave empty. An even count leaves none, so while a
+    // card is up the floor gets one more column and the card takes the pair of cells at the end of the second row.
+    const pair = n>6 && !!window.__cardSpan && window.__cardSpan(n)===2;
+    const cols = n<=6 ? Math.max(n,1) : Math.ceil(n/2) + (pair?1:0);
     floor.style.gridTemplateColumns='repeat('+cols+','+(n>=15?'minmax(0,1fr)':'1fr')+')';
     floor.classList.toggle('dense', n>=15);
     floor.classList.toggle('single',n<=6);
+    floor.classList.toggle('across6', n>6 && cols>=6);      // six or more across: the type sizes in 3-fit.css go by this (it used to be "an 11th tank")
     // prune tanks for beers no longer in the feed
     const ids=new Set(s.beers.map(b=>'u-'+b.id));
     [...floor.querySelectorAll('.unit')].forEach(u=>{ if(!ids.has(u.id)) u.remove(); });
@@ -304,17 +308,30 @@ function renderAlso(list){
     for(var i=0;i<list.length;i++){ if(isC(list[i])){ firstC=i; break; } }
     if(firstC>=0){ var ciders=list.filter(isC), rest=list.filter(function(it){ return !isC(it); });
       list = rest.slice(0, firstC).concat(ciders, rest.slice(firstC)); } })();
-  var html = '<div class="side-h">Also pouring</div>';
+  var html = '<div class="side-h">Also pouring</div>', more = 0;
   list.forEach(function(it){
     var sub = esc(it.sub||'').replace(/\s*\u00b7\s*/g, ' &middot; ');
     var frozen = /frozen/i.test(it.name||'');
     if(frozen) sub = sub.replace(/ &middot; /g, '<br>');
+    // Dec 1 2026: a category with more under it than its line holds (the four hot cocktails) is a list - one drink to a
+    // line, the price up beside the first. Run together they wrapped mid-name, five lines deep, the dots left hanging.
+    // The line under a name is about 228px less its price (15px a character) and the type runs about 8.2px a letter.
+    // One-word names (red, white, rose) still run together: they wrap cleanly and take less room that way.
+    var parts = String(it.sub||'').split('\u00b7').map(function(p){ return p.trim(); }).filter(Boolean);
+    var listed = !frozen && parts.length>1 && parts.some(function(p){ return /\s/.test(p); }) &&
+                 parts.join(' \u00b7 ').length*8.2 > 228 - 15*String(it.price||'').length;
+    if(listed) sub = parts.map(esc).join('<br>');
+    if(listed || frozen) more += Math.max(0, parts.length-1);
     var slug = String(it.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-    html += '<div class="s-item' + (frozen?' frozen':'') + '" id="s-' + slug + '"><span class="s-name">' + esc(it.name) + '</span>' +
-            '<div class="s-row"><span class="s-flavor"' + (frozen?' id="sFlavor"':'') + '>' + sub + '</span><span class="s-price">' + esc(it.price||'') + '</span></div></div>';
+    var flavor = '<span class="s-flavor"' + (frozen?' id="sFlavor"':'') + '>' + sub + '</span>', price = '<span class="s-price">' + esc(it.price||'') + '</span>';
+    html += '<div class="s-item' + (frozen?' frozen':'') + (listed?' listed':'') + '" id="s-' + slug + '"><span class="s-name">' + esc(it.name) + '</span>' +
+            '<div class="s-row">' + (listed ? price + flavor : flavor + price) + '</div></div>';
   });
   html += '<div class="s-foot">Full bar &middot; NA options too</div>';
   side.innerHTML = html;
+  // Seven one-line rows are what fits above the ranger at his full size (a row is about 69px, an extra line 22).
+  // Past that the rows close up a little (css: .side.tight) before he has to give up any height (7-seat.js).
+  side.classList.toggle('tight', list.length*69 + more*22 > 500);
 }
 
 let _tapSeen = null;   // a changed file has to look the same on two checks in a row before the wall acts on it

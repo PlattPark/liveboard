@@ -243,6 +243,7 @@ ALSO_ALIASES = {
     "italian soda": "italian soda", "hard italian soda": "italian soda", "bravazzi": "italian soda",
     "draft cocktail": "draft cocktail", "cocktail on draft": "draft cocktail", "craftwell": "draft cocktail",
     "dry cider": "dry cider", "seasonal cider": "seasonal cider", "wine": "wine",
+    "hot cocktails": "hot cocktails", "hot cocktail": "hot cocktails", "hot drinks": "hot cocktails", "hot drink": "hot cocktails",
 }
 NO_FLAVOR = "ask your bartender"
 

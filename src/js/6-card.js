@@ -8,9 +8,15 @@
                "foot":  "Through Dec 24 · bonus cards good Jan 2 – Mar 31",
                "wire":  "gift cards · buy $50, get a $10 bonus card · buy $100, get $25 · through Dec 24",
                "from": "2026-11-27", "until": "2026-12-24" }
-   No card in the file, outside its dates, an even number of beers (no free space), fifteen or more beers (cells too
-   small), or the doors closed = nothing is drawn. The ticker line follows the same dates and needs no free space.
-   Dates are Denver days, inclusive. Amounts ($50) are set in the price face automatically. */
+   No card in the file, outside its dates, or the doors closed = nothing is drawn. The ticker line follows the same
+   dates and needs no free space. Dates are Denver days, inclusive. Amounts ($50) are set in the price face automatically.
+
+   Dec 1 2026 - it has a place at every count from 7 to 13. It used to hang only when the count was odd, so the gift
+   card sign came off the wall on Nov 29 when a beer was 86'd and eleven taps became ten. Now an even count (8, 10, 12)
+   gets one more column while a card is up, and the card takes the two cells that leaves at the end of the second row -
+   wider, type a size up. Ten taps with a card are laid out six across, the way eleven are. 0-app.js asks __cardSpan
+   how many cells the card wants before it sets the columns. Not at 6 or fewer (one row of big tanks) or at 14 and
+   up (the tanks are already as small as they go); the ticker carries it there. */
 (function(){
   function today(){
     try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Denver',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
@@ -25,6 +31,14 @@
     return c;
   }
   window.__cardLive=live;
+  // cells the card takes at this count: 1 = the cell an odd count leaves over, 2 = the pair one more column makes on an even count, 0 = no card
+  function span(n){
+    if(!live()) return 0;
+    if(n>=7 && n<=13 && n%2===1) return 1;
+    if(n>=8 && n<=12 && n%2===0) return 2;
+    return 0;
+  }
+  window.__cardSpan=span;
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
   function money(s,tag){ return esc(s).replace(/\$\d+(?:\.\d\d)?/g,'<'+tag+'>$&</'+tag+'>'); }
 
@@ -32,13 +46,13 @@
     var floor=document.getElementById('floor'); if(!floor) return;
     var el=document.getElementById('promoCard');
     var c=live(), n=((s&&s.beers)||[]).length;
-    var room = n>=7 && n<15 && n%2===1;                     // two rows, one cell left over, cells still card-sized
-    if(!c || !room || document.body.classList.contains('curtained')){ if(el) el.remove(); return; }
+    var cells=span(n);
+    if(!c || !cells || document.body.classList.contains('curtained')){ if(el) el.remove(); return; }
     var html='<div class="promo-h">'+esc(c.title)+'</div>'
       +(Array.isArray(c.lines)?c.lines:[]).slice(0,3).map(function(l){ return '<div class="promo-l">'+money(l,'b')+'</div>'; }).join('')
-      +(c.foot?'<div class="promo-f">'+esc(c.foot)+'</div>':'');
+      +(c.foot?'<div class="promo-f">'+String(c.foot).split(/\s+\u00b7\s+/).map(function(f){ return '<span>'+esc(f)+'</span>'; }).join('<i> \u00b7 </i>')+'</div>':'');   // each fact its own span: the wide card gives them a line apiece
     if(!el){ el=document.createElement('div'); el.id='promoCard'; }
-    el.className='promo'+(n>=13?' tight':'');
+    el.className='promo'+(cells===2?' wide':'')+(n>=12?' tight':'');      // seven across from twelve up (twelve with a card, thirteen without)
     if(el.__html!==html){ el.innerHTML=html; el.__html=html; }
     if(floor.lastElementChild!==el) floor.appendChild(el);   // always the last cell, whatever order the tanks arrived in
   }

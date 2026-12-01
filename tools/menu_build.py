@@ -6,6 +6,8 @@ Keeps the QR menu (menu.html) in step with the wall and the register, so nobody 
 WHAT IT OWNS (everything else in menu.html is left exactly as designed)
   beers        the "On the Tanks" list      <- beers.json beers   (same data as the wall)
   also         the "Also Pouring" section   <- beers.json also    (same categories as the wall panel)
+  hot          the "Hot Cocktails" lines    <- the drinks under the wall's Hot Cocktails row, each with the price and
+                                               description of its register button (see HOT_ROW)
   4-packs      the "4-packs to go" sentence <- Square: live 4-pack buttons, grouped by price
   prices       every other priced line      <- Square, checked by exact name.
                MENU_PRICES=apply (default): the register price is written onto the menu and #board is told.
@@ -68,6 +70,11 @@ ALSO_EXTRAS = [("Cider Taster", "$4", "a small pour of either cider")]       # p
 DROP_LINES = ["Frozen Cocktail"]
 # Wall categories the menu already covers in its own section
 ALSO_SKIP_ON_MENU = {"wine"}
+# Dec 1 2026: the wall's Hot Cocktails row is four drinks under one price range. The menu has room to give each its own
+# line (between <!--hot--> and <!--/hot-->, above Cocktails): the name as the wall has it, the price and what's in it
+# from the register button of the same name. 86 one on the wall and its line goes; take the row down and so does the section.
+HOT_ROW = "hotcocktails"
+NO_FLAVOR = "ask your bartender"                 # what computa.py writes under a category when nothing is listed
 CHECK = "--check" in sys.argv
 
 ITEM = '<div class="it"><div class="ir"><span class="in">{n}</span><span class="dots"></span><span class="ip">{p}</span></div>{d}</div>'
@@ -109,12 +116,56 @@ def beer_rows(data):
     return "".join(out)
 
 
+def hot_names(data):
+    """The drinks under the wall's Hot Cocktails row, in the wall's order. [] = no row, or nothing listed under it."""
+    row = next((a for a in data.get("also") or [] if norm(a.get("name")) == HOT_ROW), None)
+    sub = SENT_USING.sub("", (row or {}).get("sub") or "").strip()
+    if not row or not sub or sub.lower() == NO_FLAVOR:
+        return []
+    return [f.strip() for f in sub.split("\u00b7") if f.strip()]
+
+
+def hot_block(data, known):
+    """The Hot Cocktails section, one line a drink. known = {norm(name): {"price": "$12", "desc": "..."}} from the last
+    read of the register. A drink with no button there is listed by name alone. No drinks listed = no section."""
+    known = known or {}
+    out = []
+    for n in hot_names(data):
+        k = known.get(norm(n)) or {}
+        desc = '<div class="id">%s</div>' % esc(k["desc"]) if k.get("desc") else ""
+        if k.get("price"):
+            out.append(ITEM.format(n=esc(n), p=esc(k["price"]), d=desc))
+        else:
+            out.append('<div class="it"><div class="ir"><span class="in">%s</span></div>%s</div>' % (esc(n), desc))
+    return ("<h2>Hot Cocktails</h2>" + "".join(out)) if out else ""
+
+
+def hot_register(data, by):
+    """{norm(name): {"price", "desc"}} for each listed hot cocktail that has exactly one live button at one price."""
+    out = {}
+    for n in hot_names(data):
+        hits = by.get(norm(n), [])
+        ps = prices_of(hits[0]) if len(hits) == 1 else []
+        if len(ps) == 1:
+            d = hits[0].get("item_data") or {}
+            out[norm(n)] = {"price": money(ps[0]), "amount": ps[0],
+                            "desc": re.sub(r"\s+", " ", (d.get("description_plaintext") or d.get("description") or "")).strip()}
+    return out
+
+
+def price_span(amounts):
+    """[11, 12, 12] -> '$11\u201312', [12, 12] -> '$12': how the wall writes a category's price."""
+    lo, hi = min(amounts), max(amounts)
+    return money(lo) if abs(hi - lo) < 0.001 else "%s\u2013%s" % (money(lo), money(hi).lstrip("$"))
+
+
 def also_rows(data, known=None):
     """known = last register price per category (so the menu shows what guests pay, and doesn't flip each cycle)."""
     known = known or {}
     out = []
+    hot = bool(hot_names(data))                       # listed drink by drink in its own section
     for a in data.get("also") or []:
-        if norm(a.get("name")) in ALSO_SKIP_ON_MENU:
+        if norm(a.get("name")) in ALSO_SKIP_ON_MENU or (hot and norm(a.get("name")) == HOT_ROW):
             continue
         sub = SENT_USING.sub("", a.get("sub") or "").strip()
         out.append(ITEM.format(n=esc(a.get("name", "")), p=esc(known.get(norm(a.get("name"))) or a.get("price", "")),
@@ -359,6 +410,8 @@ def main():
     s = re.sub(r"House taps, brewed 40 feet away(?: \u2014 plus a guest tap)?\.",
                "House taps, brewed 40 feet away \u2014 plus a guest tap." if guest else "House taps, brewed 40 feet away.", s, count=1)
     s = between_marks(s, "card", card_block(data))
+    if "hot_reg" in state:                                       # until the register has been read once, the section stays as it is
+        s = between_marks(s, "hot", hot_block(data, state["hot_reg"]))
 
     import time
     state.pop("square_at", None)                                 # the clock used to be kept here; see CLOCK
@@ -390,14 +443,17 @@ def main():
                     by.setdefault(norm((it.get("item_data") or {}).get("name", "")), []).append(it)
             links = {norm(k): v for k, v in LINKS.items()}
             s = between_marks(s, "monthly", monthly_block(items))
+            state["hot_reg"] = hot_register(data, by)
+            s = between_marks(s, "hot", hot_block(data, state["hot_reg"]))
             was_off = set(norm(m.group(1)) for m in re.finditer(r'<div class="it off" data-reg="1"><div class="ir"><span class="in">(.*?)</span>(?=<span class="dots">)', s))
             s, shown, hidden = register_backed(s, by, links)
             for n in shown:
                 if norm(n) in was_off: notes.append("%s has a register button now - it is showing on the menu" % n)
             for n in hidden:
                 if norm(n) not in was_off: notes.append("%s has no register button - hidden on the menu until it does" % n)
-            skip = {norm(b["name"]) for b in data.get("beers", [])} | {norm("Pitcher (32 oz)")} | {norm(n) for n in hidden}
+            skip = {norm(b["name"]) for b in data.get("beers", [])} | {norm("Pitcher (32 oz)")} | {norm(n) for n in hidden} | {HOT_ROW}
             diffs, unmatched = price_check(s, items, skip)
+            unmatched += [n for n in hot_names(data) if norm(n) not in state["hot_reg"]]      # on the wall's hot list, nothing to ring it on
             wall_fix = []
             also_reg = {}
             for name, _, _ in ALSO_EXTRAS:
@@ -406,7 +462,11 @@ def main():
             for a in data.get("also") or []:
                 if norm(a.get("name")) in ALSO_SKIP_ON_MENU:
                     continue
-                reg = register_price(links.get(norm(a.get("name"))) or "{%s}" % a.get("name"), by)
+                if norm(a.get("name")) == HOT_ROW:               # a range over the drinks listed, once every one has a button
+                    hot = hot_names(data)
+                    reg = price_span([state["hot_reg"][norm(n)]["amount"] for n in hot]) if hot and all(norm(n) in state["hot_reg"] for n in hot) else None
+                else:
+                    reg = register_price(links.get(norm(a.get("name"))) or "{%s}" % a.get("name"), by)
                 if reg: also_reg[norm(a["name"])] = reg
                 if reg and reg != a.get("price"):
                     wall_fix.append("%s: wall %s, register %s - type _%s to also pouring %s_" % (a["name"], a.get("price"), reg, a["name"].lower(), reg))
