@@ -24,7 +24,7 @@
    },
    "Astronaut Amber": {
     "base": "2026-11-30T20:01:02.530Z",
-    "oz": 468.0,
+    "oz": 478.0,
     "pints": 28.0
    },
    "Nutorious": {
@@ -69,8 +69,8 @@
    },
    "Plattmosphere": {
     "base": "2026-12-02T05:54:02+00:00",
-    "oz": 0,
-    "pints": 0
+    "oz": 16.0,
+    "pints": 1.0
    },
    "Platt Park Porter": {
     "base": "2026-11-30T20:01:02.530Z",
@@ -83,7 +83,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-02T18:41:09+00:00",
+  "orders_since": "2026-12-02T19:11:44+00:00",
   "pitcher_oz": 32.0,
   "last": {
    "Platty Lite": false,
