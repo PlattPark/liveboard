@@ -69,7 +69,7 @@
    },
    "Plattmosphere": {
     "base": "2026-12-02T20:09:53+00:00",
-    "oz": 0,
+    "oz": 10.0,
     "pints": 0
    },
    "Platt Park Porter": {
@@ -83,7 +83,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-02T20:09:53+00:00",
+  "orders_since": "2026-12-02T20:40:44+00:00",
   "pitcher_oz": 32.0,
   "last": {
    "Platty Lite": false,
