@@ -9,22 +9,6 @@
   "seasonalcider": "$9",
   "hardkombucha": "$9"
  },
- "report_key": "6d2d3269ecbe66de5668555e2f32fe94018b00f0",
- "hot_reg": {
-  "hothoneytoddy": {
-   "price": "$12",
-   "amount": 12.0,
-   "desc": "Bourbon, hot honey, lemon"
-  },
-  "honeybutterrum": {
-   "price": "$12",
-   "amount": 12.0,
-   "desc": "Spiced rum, house honey butter, cinnamon-sugar rim, nutmeg"
-  },
-  "mexicanhotchocolate": {
-   "price": "$12",
-   "amount": 12.0,
-   "desc": "Hot cocoa, mezcal, half-and-half, cinnamon, cayenne, whipped cream"
-  }
- }
+ "report_key": "d78a7506c6d327e9493f91c0a35edb5c22f2e2d8",
+ "hot_reg": {}
 }
