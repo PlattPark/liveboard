@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- built 2026-12-01T17:00Z from src @ 254eb14 - GENERATED FILE: edit src/, never this -->
+<!DOCTYPE html><!-- built 2026-12-03T17:49Z from src @ 3c200b7 - GENERATED FILE: edit src/, never this -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -768,10 +768,14 @@ function tapFingerprint(text){ var h = 5381; for(var i = 0; i < text.length; i++
 })();
 
 /* Also Pouring from data. Computa edits beers.json["also"] ("remove X from also pouring", "X is now Y",
-   "add X to also pouring: sub, $9"); the panel rebuilds from it. No "also" key = the markup in board.html. */
+   "add X to also pouring: sub, $9"); the panel rebuilds from it. No "also" key = the markup in board.html.
+   Dec 3 2026: a row marked "na": true (the N/A kombucha on the draft line) is not drawn here - the panel's foot
+   already says "NA options too", and eight rows is what fits above the ranger. The phone menu lists it under
+   N/A & Soft Drinks (tools/menu_build.py) and Computa edits it with "na kombucha is now ...". */
 var _alsoFp = '';
 function renderAlso(list){
   var side = document.getElementById('side'); if(!side) return;
+  list = (list||[]).filter(function(it){ return !(it && it.na); });
   var fp = JSON.stringify(list); if(fp === _alsoFp) return; _alsoFp = fp;
   var esc = function(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   // Nov 2026: ciders always sit together - every cider row moves up to sit right after the first one,
