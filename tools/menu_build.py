@@ -320,7 +320,10 @@ def price_check(menu_html, items, skip_names):
             by.setdefault(norm((it.get("item_data") or {}).get("name", "")), []).append(it)
     links = {norm(k): v for k, v in LINKS.items()}
     diffs, unmatched = [], []
-    for m in re.finditer(r'<span class="in">(.*?)</span><span class="dots"></span><span class="ip">(.*?)</span>', menu_html):
+    # The name stops at the end of its own line (no </div> inside it). Dec 3 2026: a hot cocktail whose button had just
+    # been renamed was listed by name alone - no dots, no price - and the lazy match ran on through the next line,
+    # so #board was told about "Hot Aperol CiderMexican Hot Chocolate" and the second drink's price went unchecked.
+    for m in re.finditer(r'<span class="in">((?:(?!</div>).)*?)</span><span class="dots"></span><span class="ip">(.*?)</span>', menu_html):
         raw, shown = m.group(1), html.unescape(m.group(2))
         label = html.unescape(re.sub(r"<[^>]+>", "", raw)).strip()
         label = re.sub(r"^(?:NEW|THIS MONTH)\s+", "", label)
