@@ -520,6 +520,74 @@ check("with no N/A row it says so and leaves Hard Kombucha alone", (d["also"][-1
 check("N/A words never reach a wall row", [c.match_also(t, na_wall()["also"]) and c.match_also(t, na_wall()["also"])["name"] for t in ("na cider", "na cocktails", "n/a beer")], [None, None, None])
 check("a word with na inside it is not N/A", [c.says_na(t) for t in ("nadare", "banana kombucha", "Tropical Snow Dance", "na kombucha", "N/A", "non-alc")], [False, False, False, True, True, True])
 
+# ---- 14. what was 86'd from an Also Pouring row comes back with "is back" (Dec 3 2026) -----------------------------------
+# "86 fireside cider" took the drink off the Hot Cocktails row, and "fireside cider is back" then went to the register,
+# which said "already in stock" - the wall and the phone menu kept leaving it off. The row remembers now.
+FOUR = "Hot Honey Toddy · Fireside Cider · Alpine Aperol Cider · Candy Cane Lane"
+def hot_wall():
+    return {"beers": [], "recent": [], "also": [
+        {"name": "Hot Cocktails", "sub": FOUR, "price": "$10–12"},
+        {"name": "Dry Cider", "sub": "2 Towns", "price": "$9"},
+        {"name": "Seasonal Cider", "sub": "apple orange cranberry", "price": "$9"},
+        {"name": "N/A Kombucha", "sub": NA0, "na": True}]}
+
+def talk(d, *lines):
+    """Slack messages in order on one wall -> (rows by name, the last reply)."""
+    reply = ""
+    for i, text in enumerate(lines):
+        r = c.handle({"text": text, "ts": "2.%06d" % i, "user": "U1"}, d, [], "C0B3E5GF6UR")
+        reply = (r[1][2] if r and r[1] else "") if isinstance(r, tuple) else ""
+    return {a["name"]: a for a in d["also"]}, reply
+
+rows, r = talk(hot_wall(), "86 fireside cider")
+hot = rows["Hot Cocktails"]
+check("86 one drink: off the row, and the row remembers it and where it stood",
+      (hot["sub"], hot.get("off"), " · ".join(hot.get("order") or [])), ("Hot Honey Toddy · Alpine Aperol Cider · Candy Cane Lane", ["Fireside Cider"], FOUR))
+check("and the reply says how to bring it back", "fireside cider is back" in r, True)
+rows, r = talk(hot_wall(), "86 fireside cider", "fireside cider is back")
+hot = rows["Hot Cocktails"]
+check("it is back: in its own place, nothing left over on the row", (hot["sub"], sorted(hot.keys())), (FOUR, ["name", "price", "sub"]))
+check("and the reply reads the row back", "*Fireside Cider* is back" in r and FOUR in r, True)
+check("the short word works too", talk(hot_wall(), "86 fireside", "fireside is back")[0]["Hot Cocktails"]["sub"], FOUR)
+rows, _ = talk(hot_wall(), "86 fireside cider", "86 candy cane lane", "fireside cider is back")
+check("two off, the first one back: the other stays off", (rows["Hot Cocktails"]["sub"], rows["Hot Cocktails"].get("off")),
+      ("Hot Honey Toddy · Fireside Cider · Alpine Aperol Cider", ["Candy Cane Lane"]))
+rows, _ = talk(hot_wall(), "86 fireside cider", "86 candy cane lane", "fireside cider is back", "candy cane is back")
+check("both back in any order: the list reads as it did", (rows["Hot Cocktails"]["sub"], "off" in rows["Hot Cocktails"], "order" in rows["Hot Cocktails"]), (FOUR, False, False))
+rows, _ = talk(hot_wall(), "86 the toddy", "86 aperol cider", "86 fireside", "86 candy cane lane")
+check("all four off one at a time: the row says to ask", rows["Hot Cocktails"]["sub"], "ask your bartender")
+rows, _ = talk(hot_wall(), "86 the toddy", "86 aperol cider", "86 fireside", "86 candy cane lane", "aperol cider is back", "toddy is back")
+check("and two come back in their old order", rows["Hot Cocktails"]["sub"], "Hot Honey Toddy · Alpine Aperol Cider")
+
+rows, r = talk(hot_wall(), "86 hot cocktails")
+check("86 the whole row: it remembers the line", (rows["Hot Cocktails"]["sub"], rows["Hot Cocktails"].get("held")), ("ask your bartender", FOUR))
+check("and says how to put the same line back", "hot cocktails is back" in r, True)
+rows, r = talk(hot_wall(), "86 hot cocktails", "hot cocktails are back")
+check("the row is back as it read", (rows["Hot Cocktails"]["sub"], "held" in rows["Hot Cocktails"]), (FOUR, False))
+check("and says so", "*Hot Cocktails* is back" in r and FOUR in r, True)
+rows, _ = talk(hot_wall(), "86 candy cane lane", "86 hot cocktails", "hot cocktails are back")
+check("a drink that was already off stays off when the row returns", rows["Hot Cocktails"]["sub"], "Hot Honey Toddy · Fireside Cider · Alpine Aperol Cider")
+rows, _ = talk(hot_wall(), "86 candy cane lane", "86 hot cocktails", "hot cocktails are back", "candy cane lane is back")
+check("until it is called back itself", rows["Hot Cocktails"]["sub"], FOUR)
+
+rows, _ = talk(hot_wall(), "86 fireside cider", "cider is back")
+check("'cider' means the cider row, never the hot one that is off", (rows["Hot Cocktails"]["sub"], rows["Dry Cider"]["sub"]),
+      ("Hot Honey Toddy · Alpine Aperol Cider · Candy Cane Lane", "2 Towns"))
+rows, _ = talk(hot_wall(), "86 dry cider", "dry cider is back")
+check("a one-line row comes back the same way", (rows["Dry Cider"]["sub"], "held" in rows["Dry Cider"]), ("2 Towns", False))
+rows, _ = talk(hot_wall(), "86 dry cider", "dry cider is now 2 Towns Pacific Pineapple")
+check("a new line written over an 86'd row forgets the old one", (rows["Dry Cider"]["sub"], "held" in rows["Dry Cider"]), ("2 Towns Pacific Pineapple", False))
+rows, _ = talk(hot_wall(), "86 fireside cider", "add fireside cider to hot cocktails")
+check("'add X to the row' also returns it to its place", (rows["Hot Cocktails"]["sub"], "off" in rows["Hot Cocktails"]), (FOUR, False))
+rows, _ = talk(hot_wall(), "86 fireside cider", "hot cocktails is now Hot Honey Toddy · Candy Cane Lane")
+check("writing the row's line outright clears what it remembered", sorted(rows["Hot Cocktails"].keys()), ["name", "price", "sub"])
+rows, r = talk(hot_wall(), "86 na kombucha", "na kombucha is back")
+check("the N/A line comes back as it read", (rows["N/A Kombucha"]["sub"], "phone menu" in r), (NA0, True))
+rows, _ = talk(hot_wall(), "86 na kombucha", "kombucha is back")
+check("but not without the N/A word", rows["N/A Kombucha"]["sub"], "ask your bartender")
+before = json.dumps(hot_wall(), sort_keys=True); d14 = hot_wall(); talk(d14, "candy cane lane is back")
+check("a drink that was never 86'd: nothing on the panel moves", json.dumps(d14, sort_keys=True), before)
+
 print("%d passed, %d failed" % (PASS[0], len(FAIL)))
 for f in FAIL:
     print("  FAIL " + f)

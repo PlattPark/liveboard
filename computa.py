@@ -16,6 +16,7 @@ UNDERSTANDS
   chela is back on                         restore it with all its data
   chela is on last keg                     half-barrel + LAST KEG sash
   boochcraft is now kiwi citrus            swap a flavor line
+  86 fireside cider / fireside cider is back   one drink under an Also Pouring row: off the row / back in its place
   na kombucha is now On The Fence ...      the N/A kombucha on the draft line (phone menu, under N/A - not the wall)
   nutorious medal: US Open gold 2026       plaque on the tank + menu line (DIBC etc. = record only)
   take the bronze off nutorious wall       older medal steps down to the menu line
@@ -320,6 +321,51 @@ def match_flavor(name, lst):
 
 def set_flavors(it, flavors):
     it["sub"] = " \u00b7 ".join(flavors) if flavors else NO_FLAVOR
+
+# Dec 3 2026: "86 fireside cider" takes one drink off its row and "86 hot cocktails" empties the row, but nothing here
+# could put them back. "fireside cider is back" fell through to the register, which answered "already in stock" while
+# the wall and the phone menu still left the drink off. A row now remembers what was 86'd from it:
+#   "off"   the drinks taken off one at a time (newest first)
+#   "order" how the full line read before the first of them went, so a drink returns to its own place
+#   "held"  the line as it read when the whole row was 86'd
+# "<drink> is back" and "<row> is back" restore from those. The wall and the phone menu never read these keys, and
+# they are gone again once everything is back. Writing a row's line outright ("hot cocktails is now ...") clears them.
+def take_off(row, flavor):
+    have = _flavors(row)
+    if not row.get("off"):
+        row["order"] = list(have)
+    row["off"] = ([flavor] + [x for x in row.get("off") or [] if norm(x) != norm(flavor)])[:8]
+    set_flavors(row, [f for f in have if f != flavor])
+
+def match_off(name, lst):
+    """'fireside' -> (the Hot Cocktails row, 'Fireside Cider') when that drink was 86'd from that row."""
+    q = norm(name)
+    if len(q) < 4: return None, None
+    for it in lst:
+        for f in it.get("off") or []:
+            if norm(f) == q or (len(q) >= 5 and q in norm(f)):
+                return it, f
+    return None, None
+
+def put_back(row, flavor):
+    have = _flavors(row)
+    if norm(flavor) not in [norm(f) for f in have]:
+        have.append(flavor)
+    order = [norm(x) for x in row.get("order") or []]
+    have.sort(key=lambda f: order.index(norm(f)) if norm(f) in order else len(order))    # stable: a newcomer keeps its place at the end
+    set_flavors(row, have)
+    row["off"] = [x for x in row.get("off") or [] if norm(x) != norm(flavor)]
+    if not row["off"]:
+        row.pop("off", None); row.pop("order", None)
+
+def held_row(name, lst):
+    """The row these words mean, if it was 86'd whole and still shows nothing."""
+    side = match_also(name, lst)
+    return side if side is not None and side.get("held") and not _flavors(side) else None
+
+def forget_off(row):
+    for k in ("off", "order", "held"):
+        row.pop(k, None)
 
 GUEST_RE    = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+(?:is\s+(?:a\s+|our\s+)?guest\s+tap|guest\s+tap\s*[:=]?\s*(?P<state>on|yes|off|no)?|sash\s*[:=]\s*(?P<sash>.{2,24}?))[.!]?\s*$", re.I)
 ADJUNCT_RE = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+(?:contains|has|allergens?\s*[:=])\s*(?P<what>(?:lactose|wheat|gluten|nuts?|peanuts?|tree\s+nuts?|dairy|honey|coconut|none|nothing)(?:\s*(?:,|and|&|·)\s*(?:lactose|wheat|gluten|nuts?|peanuts?|tree\s+nuts?|dairy|honey|coconut))*)[.!]?\s*$", re.I)
@@ -1031,20 +1077,23 @@ def handle_one(msg, data, queue, channel, action, item, extra):
                      "couple of minutes.\nSay _\"%s is back on\"_ when it returns." % (b["name"], reaches(), b["name"]))
             reply += square_aside(b["name"], back=False)
         elif not reply and match_also(item, data.get("also") if isinstance(data.get("also"), list) else ALSO_DEFAULT):
-            side = match_also(item, also_list(data)); set_flavors(side, [])
+            side = match_also(item, also_list(data))
+            if _flavors(side):
+                side["held"] = side["sub"]                   # "<row> is back" puts this line back
+            set_flavors(side, [])
+            same = (" Say _\"%s is back\"_ if it's the same again." % side["name"].lower()) if side.get("held") else ""
             change = "also pouring: %s out" % side["name"]
             if side.get("na"):
                 reply = (":white_check_mark: *%s* is out - the phone menu's N/A line goes back to plain. Say _\"%s is now <maker and flavor>\"_ "
-                         "when the next one's on." % (side["name"], side["name"].lower()))
+                         "when the next one's on.%s" % (side["name"], side["name"].lower(), same))
             else:
                 reply = (":white_check_mark: *%s* is out - the panel now says _ask your bartender_. Say _\"%s is now <flavor>\"_ when the "
-                         "next one's on, or _\"remove %s from also pouring\"_ to take the whole row down." % (side["name"], side["name"].lower(), side["name"].lower()))
+                         "next one's on, or _\"remove %s from also pouring\"_ to take the whole row down.%s" % (side["name"], side["name"].lower(), side["name"].lower(), same))
         elif not reply and match_flavor(item, also_list(data))[0]:
             row, fl = match_flavor(item, also_list(data))
-            left = [f for f in _flavors(row) if f != fl]
-            set_flavors(row, left)
+            take_off(row, fl)
             change = "also pouring: %s -%s" % (row["name"], fl)
-            reply = (":white_check_mark: *%s* is off - %s now reads _%s_." % (fl, row["name"], row["sub"]))
+            reply = (":white_check_mark: *%s* is off - %s now reads _%s_. Say _\"%s is back\"_ when it returns." % (fl, row["name"], row["sub"], fl.lower()))
         elif not reply:
             ok, sq_reply, _ = square_move(item, back=False)
             if sq_reply:
@@ -1058,6 +1107,7 @@ def handle_one(msg, data, queue, channel, action, item, extra):
     elif action == "back":
         b = match_beer(item, recent)
         already = match_beer(item, beers)
+        side_rows = data.get("also") if isinstance(data.get("also"), list) else []
         if b:
             recent.remove(b); b.pop("offSince", None)
             b["tappedDaysAgo"] = 0
@@ -1075,6 +1125,18 @@ def handle_one(msg, data, queue, channel, action, item, extra):
                 reply = ":beer: *%s* is pouring -%s" % (already["name"], lvl)
             else:
                 reply = ":beer: *%s* is already pouring - nothing to do. Add a level to update it: _\"%s is back on, 6bbl in a 10bbl\"_." % (already["name"], already["name"])
+        elif held_row(item, side_rows):
+            side = held_row(item, side_rows)                 # "hot cocktails are back": the row was 86'd whole and remembers its line
+            side["sub"] = side.pop("held")
+            change = "also pouring: %s back" % side["name"]
+            reply = ":white_check_mark: *%s* is back - %s reads _%s_ again." % (side["name"], where_it_shows(side), side["sub"])
+            reply += square_aside(side["name"], back=True)
+        elif not match_also(item, side_rows) and match_off(item, side_rows)[0]:
+            row, fl = match_off(item, side_rows)             # "fireside cider is back": one drink that was 86'd from its row
+            put_back(row, fl)                                # (a word that means a whole row - "cider" - never lands here)
+            change = "also pouring: %s +%s" % (row["name"], fl)
+            reply = ":white_check_mark: *%s* is back - %s now reads _%s_." % (fl, row["name"], row["sub"])
+            reply += square_aside(fl, back=True)
         elif says_na(item) and match_also(item, also_list(data)):
             side = match_also(item, also_list(data))         # "na kombucha is back": a line, not a beer with a record to restore
             reply = ":grey_question: Tell me what's on and the phone menu follows: _\"%s is now <maker and flavor>\"_." % side["name"].lower()
@@ -1231,7 +1293,7 @@ def handle_one(msg, data, queue, channel, action, item, extra):
         else:
             side = match_also(item, also_list(data))
             if side:
-                side["sub"] = extra; change = "also pouring: ~%s" % side["name"]
+                side["sub"] = extra; forget_off(side); change = "also pouring: ~%s" % side["name"]
                 reply = ":pencil2: *%s* now reads _%s_ on %s." % (side["name"], extra, where_it_shows(side))
                 if side.get("na"):
                     reply += " It isn't on the wall, and Hard Kombucha is untouched."
@@ -1278,7 +1340,8 @@ def handle_one(msg, data, queue, channel, action, item, extra):
         lst = also_list(data); it = match_also(item, lst)
         sub = (extra or {}).get("sub") or ""; price = (extra or {}).get("price")
         if it:
-            if sub: it["sub"] = sub
+            if sub:
+                it["sub"] = sub; forget_off(it)
             if price: it["price"] = "$" + price.replace(" ", "")
             change = "also pouring: ~%s" % it["name"]
             reply = ":pencil2: *%s* updated on Also Pouring: _%s_ %s" % (it["name"], it.get("sub", ""), it.get("price", ""))
@@ -1291,10 +1354,15 @@ def handle_one(msg, data, queue, channel, action, item, extra):
         lst = also_list(data); row = match_also(item, lst)
         if row:
             fl = extra.strip()
-            have = _flavors(row)
-            if norm(fl) not in [norm(f) for f in have]:
-                have.append(style_case(fl))
-            set_flavors(row, have)
+            was_off = next((x for x in row.get("off") or [] if norm(x) == norm(fl)), None)
+            if was_off:                                      # a drink 86'd from this row: back in its own place
+                put_back(row, was_off)
+            else:
+                have = _flavors(row)
+                if norm(fl) not in [norm(f) for f in have]:
+                    have.append(style_case(fl))
+                set_flavors(row, have)
+            row.pop("held", None)
             change = "also pouring: %s +%s" % (row["name"], fl)
             reply = ":pencil2: %s now reads _%s_." % (row["name"], row["sub"])
         else:
@@ -1323,7 +1391,7 @@ def handle_one(msg, data, queue, channel, action, item, extra):
         if row:
             old = row["name"]
             row["name"] = " ".join(w if w[:1].isupper() else w.capitalize() for w in extra["new"].split())
-            row["sub"] = extra.get("sub") or NO_FLAVOR
+            row["sub"] = extra.get("sub") or NO_FLAVOR; forget_off(row)
             if extra.get("price"): row["price"] = "$" + extra["price"].replace(" ", "")
             change = "also pouring: %s -> %s" % (old, row["name"])
             reply = ":arrows_counterclockwise: *%s* replaced by *%s* in the same spot: _%s_ %s" % (old, row["name"], row["sub"], row.get("price", ""))
