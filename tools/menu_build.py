@@ -8,6 +8,8 @@ WHAT IT OWNS (everything else in menu.html is left exactly as designed)
   also         the "Also Pouring" section   <- beers.json also    (same categories as the wall panel)
   hot          the "Hot Cocktails" lines    <- the drinks under the wall's Hot Cocktails row, each with the price and
                                                description of its register button (see HOT_ROW)
+  N/A notes    one description line under   <- rows marked "na" in beers.json also (the N/A kombucha on the draft line);
+               N/A & Soft Drinks               they are not Also Pouring rows on the menu and not on the wall (see na_lines)
   4-packs      the "4-packs to go" sentence <- Square: live 4-pack buttons, grouped by price
   prices       every other priced line      <- Square, checked by exact name.
                MENU_PRICES=apply (default): the register price is written onto the menu and #board is told.
@@ -159,13 +161,39 @@ def price_span(amounts):
     return money(lo) if abs(hi - lo) < 0.001 else "%s\u2013%s" % (money(lo), money(hi).lstrip("$"))
 
 
+# Dec 3 2026: a row marked "na": true in beers.json also is a non-alcoholic pour - today the kombucha on the draft
+# line, which changes maker and flavor and had nowhere to be written down (Jules announced a new one in Slack and
+# Computa had no place for it). The wall doesn't draw these rows. Here, each one is the line of the same name under
+# N/A & Soft Drinks ("N/A Kombucha" -> the Kombucha line) and what is listed under the row becomes that line's
+# description. The line's price stays the register's. Nothing listed, or the row gone = the line as it was.
+NA_WORD = re.compile(r"(?<![a-z0-9])(?:n\s*/\s*a|na|non[\s-]?alc(?:oholic)?)(?![a-z0-9])", re.I)
+NA_SECTION_RE = re.compile(r"(<section><h2>N/A (?:&|&amp;) Soft Drinks</h2>)(.*?)(</section>)", re.S)
+NA_NOTE_RE = re.compile(r'<div class="id" data-na="1">.*?</div>')
+
+
+def na_lines(s, data):
+    m = NA_SECTION_RE.search(s)
+    if not m:
+        return s
+    body = NA_NOTE_RE.sub("", m.group(2))                                    # what the last run wrote
+    for a in data.get("also") or []:
+        sub = SENT_USING.sub("", a.get("sub") or "").strip()
+        if not a.get("na") or not sub or sub.lower() == NO_FLAVOR:
+            continue
+        label = re.sub(r"\s+", " ", NA_WORD.sub(" ", a.get("name") or "")).strip()
+        line = re.compile(r'(<div class="it(?: off)?"(?: data-reg="1")?><div class="ir"><span class="in">%s</span><span class="dots"></span><span class="ip">[^<]*</span></div>)'
+                          % re.escape(esc(label)))
+        body = line.sub(lambda k: k.group(1) + '<div class="id" data-na="1">%s</div>' % esc(sub), body, count=1)
+    return s[:m.start(2)] + body + s[m.end(2):]
+
+
 def also_rows(data, known=None):
     """known = last register price per category (so the menu shows what guests pay, and doesn't flip each cycle)."""
     known = known or {}
     out = []
     hot = bool(hot_names(data))                       # listed drink by drink in its own section
     for a in data.get("also") or []:
-        if norm(a.get("name")) in ALSO_SKIP_ON_MENU or (hot and norm(a.get("name")) == HOT_ROW):
+        if a.get("na") or norm(a.get("name")) in ALSO_SKIP_ON_MENU or (hot and norm(a.get("name")) == HOT_ROW):
             continue
         sub = SENT_USING.sub("", a.get("sub") or "").strip()
         out.append(ITEM.format(n=esc(a.get("name", "")), p=esc(known.get(norm(a.get("name"))) or a.get("price", "")),
@@ -410,6 +438,7 @@ def main():
     s = re.sub(r"House taps, brewed 40 feet away(?: \u2014 plus a guest tap)?\.",
                "House taps, brewed 40 feet away \u2014 plus a guest tap." if guest else "House taps, brewed 40 feet away.", s, count=1)
     s = between_marks(s, "card", card_block(data))
+    s = na_lines(s, data)
     if "hot_reg" in state:                                       # until the register has been read once, the section stays as it is
         s = between_marks(s, "hot", hot_block(data, state["hot_reg"]))
 
@@ -460,7 +489,7 @@ def main():
                 r = register_price(links.get(norm(name)) or "{%s}" % name, by)
                 if r: also_reg[norm(name)] = r
             for a in data.get("also") or []:
-                if norm(a.get("name")) in ALSO_SKIP_ON_MENU:
+                if a.get("na") or norm(a.get("name")) in ALSO_SKIP_ON_MENU:      # an N/A row has no price of its own: its menu line follows the register
                     continue
                 if norm(a.get("name")) == HOT_ROW:               # a range over the drinks listed, once every one has a button
                     hot = hot_names(data)

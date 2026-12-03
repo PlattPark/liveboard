@@ -112,8 +112,12 @@ async function open(browser, file, iso, freeze, opt) {
   // Dec 1 2026: Hot Cocktails - four drinks under one row. Run together they wrapped five lines deep and the card grew
   // down until the ranger was at his smallest. Now: one drink to a line, the price beside the first, rows closed up.
   const hotRow = { name: 'Hot Cocktails', sub: 'Hot Honey Toddy \u00b7 Honey Butter Rum \u00b7 Hot Aperol Cider \u00b7 Mexican Hot Chocolate', price: '$11\u201312' };
-  const alsoList = alsoOf(a => [hotRow].concat(a.filter(x => x.name !== hotRow.name)).slice(0, 8));
-  const alsoTwo  = alsoOf(a => [Object.assign({}, hotRow, { sub: 'Hot Honey Toddy \u00b7 Mexican Hot Chocolate' })].concat(a.filter(x => x.name !== hotRow.name)).slice(0, 8));
+  const alsoList = alsoOf(a => [hotRow].concat(a.filter(x => x.name !== hotRow.name && !x.na)).slice(0, 8));
+  const alsoTwo  = alsoOf(a => [Object.assign({}, hotRow, { sub: 'Hot Honey Toddy \u00b7 Mexican Hot Chocolate' })].concat(a.filter(x => x.name !== hotRow.name && !x.na)).slice(0, 8));
+  // Dec 3 2026: a row marked "na" (the N/A kombucha on the draft line) lives on the phone menu, never on the wall
+  const naRow = { name: 'N/A Kombucha', sub: 'On draft from On The Fence Kombucha, Englewood', na: true };
+  const wallRows = (base.also || []).filter(x => !x.na);
+  const alsoNA = alsoOf(a => [naRow].concat(a.filter(x => !x.na)).concat([Object.assign({}, naRow, { name: 'N/A Draft Soda' })]));
   const SCENES = [
     { name: 'tue 4pm band',            at: '2026-10-20T16:00:00-06:00' },
     { name: 'mon 6pm industry band',   at: '2026-10-19T18:00:00-06:00' },
@@ -138,6 +142,7 @@ async function open(browser, file, iso, freeze, opt) {
     { name: 'also pouring: four under one row',   at: '2026-12-03T16:00:00-07:00', beers: alsoList, list: 4, ranger: 0.8 },
     { name: 'also pouring: four under one row, band day', at: '2026-12-07T17:00:00-07:00', beers: alsoList, list: 4, ranger: 0.8 },
     { name: 'also pouring: two under one row',    at: '2026-12-03T16:00:00-07:00', beers: alsoTwo,  list: 2 },
+    { name: 'also pouring: N/A rows in the file', at: '2026-12-03T16:00:00-07:00', beers: alsoNA,   rows: wallRows.map(x => x.name) },
   ];
   for (const sc of SCENES) {
     const { page, errors } = await open(browser, target, sc.at, true, sc);
@@ -157,7 +162,8 @@ async function open(browser, file, iso, freeze, opt) {
       const ranger = R(document.querySelector('.ranger img'));
       const side = R(document.querySelector('.side'));
       // Also Pouring, line by line: nothing past the card's edge, no drink's name under its row's price
-      const also = { issues: [], list: 0, tight: document.querySelector('.side').classList.contains('tight') };
+      const also = { issues: [], list: 0, tight: document.querySelector('.side').classList.contains('tight'),
+                     names: [...document.querySelectorAll('.side .s-item .s-name')].map(e => e.textContent) };
       const rg = document.querySelector('.ranger'); also.ranger = rg && rg.__w0 ? rg.offsetWidth / rg.__w0 : 1;
       document.querySelectorAll('.side .s-item').forEach(it => {
         const nm = it.querySelector('.s-name'), fl = it.querySelector('.s-flavor'), pr = it.querySelector('.s-price'); if (!nm || !fl || !pr) return;
@@ -190,6 +196,8 @@ async function open(browser, file, iso, freeze, opt) {
     say(L.side.b <= L.rail.t - 4, `${n}: Also Pouring clears the rail`);
     say(L.also.issues.length === 0, `${n}: every Also Pouring line stays on the card and clear of its price` + (L.also.issues.length ? ' -> ' + L.also.issues.slice(0, 3).join(' | ') : ''));
     if (sc.list) say(L.also.list === sc.list && L.also.tight, `${n}: the drinks under the row sit one to a line (${L.also.list} lines for ${sc.list} drinks, rows closed up: ${L.also.tight})`);
+    if (sc.rows) say(sc.rows.length > 0 && L.also.names.length === sc.rows.length && sc.rows.every(r => L.also.names.includes(r)) && !L.also.names.some(r => /^N\/A/.test(r)),
+                     `${n}: the wall draws its own ${sc.rows.length} rows and neither N/A row (${L.also.names.length} drawn)`);
     if (sc.ranger) say(L.also.ranger >= sc.ranger, `${n}: the ranger keeps ${Math.round(sc.ranger * 100)}% of his size or more under the taller card (${Math.round(L.also.ranger * 100)}%)`);
     if (L.ranger && L.qcell) {
       const cx = (L.ranger.l + L.ranger.r) / 2, qx = (L.qcell.l + L.qcell.r) / 2;

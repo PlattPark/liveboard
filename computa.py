@@ -16,6 +16,7 @@ UNDERSTANDS
   chela is back on                         restore it with all its data
   chela is on last keg                     half-barrel + LAST KEG sash
   boochcraft is now kiwi citrus            swap a flavor line
+  na kombucha is now On The Fence ...      the N/A kombucha on the draft line (phone menu, under N/A - not the wall)
   nutorious medal: US Open gold 2026       plaque on the tank + menu line (DIBC etc. = record only)
   take the bronze off nutorious wall       older medal steps down to the menu line
   computa add <thing>                      queued for a human
@@ -208,6 +209,12 @@ ALSO_DEFAULT = [
     {"name": "Draft Cocktail",   "sub": "Craftwell peach mojito",       "price": "$12"},
     {"name": "Frozen Drinks",    "sub": "Mexican Firing Squad",         "price": "$12"},
 ]
+# Dec 3 2026 - how the crew actually says it. "New NA Kombucha on tap in the usual spot" was Jules's whole message; who
+# makes it came in the next one. With something after a colon or dash it is a change ("new na kombucha: On The Fence
+# Four Thieves"); with nothing after it, the answer is the one line to type - never silence.
+NA_NEW_RE = re.compile(r"^(?:(?:we(?:'ve|\s+have)\s+(?:got\s+)?|there'?s\s+|got\s+)?(?:a\s+)?(?:new|fresh)\s+)?(?P<cat>(?:n\s*/\s*a|na|non[\s-]?alc(?:oholic)?)\s+(?:draft\s+)?(?:kombucha|booch))"
+                       r"(?:\s+keg)?(?:\s+(?:is\s+)?(?:now\s+)?(?:on\s+tap|on\s+draft|tapped|on|up|pouring))?(?:\s+(?:in|on)\s+(?:the|its)\s+(?:usual|same|normal|regular)\s+(?:spot|tap|line|handle))?"
+                       r"\s*(?:[:\u2014\u2013-]\s*(?P<what>\S.{1,70}?))?[.!]?\s*$", re.I)
 ALSO_RM_RE  = re.compile(r"^(?:(?:remove|take|drop|pull|delete)\s+(?P<item>.{2,40}?)\s+(?:off|from|off\s+of|out\s+of)\s+(?:the\s+)?(?:also\s+pouring|side\s+panel|also\s+list)|also\s+pouring\s*[:\-]\s*(?:remove|drop|delete)\s+(?P<item2>.{2,40}?))[.!]?\s*$", re.I)
 CAT_FLAVOR_RE = re.compile(r"^(?:the\s+)?(?:new\s+)?(?P<cat>[a-z][a-z' ]{1,28}?)\s+flavou?r\s+(?:is|=|:)\s+(?:now\s+)?(?:a\s+)?(?P<flavor>.{2,40}?)[.!]?\s*(?::\S+:\s*)*$", re.I)
 REPL_FROM_RE  = re.compile(r"^(?:can\s+you\s+|please\s+)?(?:replace|swap|change)\s+(?:the\s+)?(?P<cat>.{2,30}?)\s+from\s+(?P<old>.{2,40}?)\s+to\s+(?:be\s+)?(?P<new>.{2,50}?)[.!?]?\s*$", re.I)
@@ -247,16 +254,40 @@ ALSO_ALIASES = {
 }
 NO_FLAVOR = "ask your bartender"
 
+# Dec 3 2026: Jules posted "New NA Kombucha on tap in the usual spot" and nothing here could take it - the only
+# kombucha row was Hard Kombucha, and the pinned how-to's wording ("kombucha is now ...") would have written the
+# N/A one over it. A row marked "na": true is a non-alcoholic pour. It is not drawn on the wall (the panel's foot
+# says "NA options too"); tools/menu_build.py puts what's under it on the phone menu's N/A & Soft Drinks line of the
+# same name. It answers ONLY to words that say N/A, and words that say N/A reach ONLY these rows - so plain
+# "kombucha" still means the hard one and "na kombucha is now ..." can never land on it.
+NA_RE = re.compile(r"(?<![a-z0-9])(?:n\s*/\s*a|na|non[\s-]?alc(?:oholic)?|zero[\s-]?proof|alcohol[\s-]?free)(?![a-z0-9])", re.I)
+
+def says_na(text):
+    return bool(NA_RE.search(text or ""))
+
+def na_core(text):
+    """'N/A Kombucha' -> 'Kombucha', 'the na booch' -> 'the booch': the words without the N/A."""
+    return re.sub(r"\s+", " ", NA_RE.sub(" ", text or "")).strip()
+
+def where_it_shows(row):
+    return "the phone menu's N/A list" if row.get("na") else "the Also Pouring panel"
+
 def _flavors(it):
     sub = (it.get("sub") or "").strip()
     return [] if not sub or sub.lower() == NO_FLAVOR else [f.strip() for f in sub.split("\u00b7") if f.strip()]
 
 def match_also(name, lst):
-    q = norm(name)
+    if not norm(name): return None
+    na = says_na(name)                       # N/A words pick among the N/A rows, anything else among the rest
+    said = na_core(name) if na else (name or "")
+    said = re.sub(r"^(?:the|our|new)\s+", "", said.strip(), flags=re.I)
+    q = norm(said)
     if not q: return None
-    key = norm(ALSO_ALIASES.get((name or "").strip().lower(), ""))
+    key = norm(ALSO_ALIASES.get(said.strip().lower(), ""))
     for it in lst:
-        n = norm(it.get("name", ""))
+        if bool(it.get("na")) != na:
+            continue
+        n = norm(na_core(it.get("name", "")) if na else it.get("name", ""))
         if q == n or q in n or n in q or (key and key in n):
             return it
     return None
@@ -456,6 +487,10 @@ def parse_line(line, woke):
             st = (m.group("state") or "").lower(); sash = (m.group("sash") or "").strip()
             if sash: return "sash", m.group("item").strip(" .,-"), (None if sash.lower() in ("off", "none", "clear") else sash)
             return "sash", m.group("item").strip(" .,-"), (None if st in ("off", "no") else "guest tap")
+        m = NA_NEW_RE.search(line)
+        if m:
+            what = (m.group("what") or "").strip(" .,-")
+            return ("flavor", "na kombucha", what) if what else ("na_ask", "na kombucha", None)
         m = ALSO_RM_RE.search(line)
         if m:
             return "also_rm", (m.group("item") or m.group("item2") or "").strip(" .,-"), None
@@ -753,7 +788,10 @@ def whats_where(data):
     if recent:
         out.append("Recently off: " + " \u00b7 ".join(b["name"] for b in recent[:8]))
     also = data.get("also") if isinstance(data.get("also"), list) else ALSO_DEFAULT
-    out.append("Also pouring: " + " \u00b7 ".join(x["name"] for x in also))
+    out.append("Also pouring: " + " \u00b7 ".join(x["name"] for x in also if not x.get("na")))
+    na = [x for x in also if x.get("na")]
+    if na:                                    # not on the wall: the phone menu's N/A list
+        out.append("N/A on the phone menu: " + " \u00b7 ".join("%s (%s)" % (x["name"], x.get("sub") or NO_FLAVOR) for x in na))
     return "\n".join(out)
 
 
@@ -838,6 +876,8 @@ LLM_SYSTEM = (
     '{"action":"adjunct","item":NAME,"what":"lactose, wheat"}\n'
     '{"action":"also_rm","item":NAME}  {"action":"also_add","item":NAME,"sub":TEXT,"price":"9"}\n'
     '{"action":"status"}\n'
+    "na_pouring lists non-alcoholic pours (they are on the phone menu, not the wall). Change one only when the message "
+    "says N/A or non-alcoholic, with also_add and its exact name; plain 'kombucha' always means Hard Kombucha. "
     "Use the exact beer name from the lists. Only commands the message clearly intends; several if it says several. "
     "Conversation, questions, plans for later, maintenance talk, or anything ambiguous -> {\"commands\":[]}. "
     "Food and register items are not beers - leave them out."
@@ -848,10 +888,12 @@ def llm_parse(text, data, woke):
         return []
     beers  = [b["name"] for b in data.get("beers", [])]
     recent = [b["name"] for b in data.get("recent", [])]
-    also   = [x.get("name", "") for x in (data.get("also") if isinstance(data.get("also"), list) else ALSO_DEFAULT)]
+    rows   = data.get("also") if isinstance(data.get("also"), list) else ALSO_DEFAULT
+    also   = [x.get("name", "") for x in rows if not x.get("na")]
+    na     = [x.get("name", "") for x in rows if x.get("na")]
     payload = {"model": LLM_MODEL, "max_tokens": 500, "system": LLM_SYSTEM,
                "messages": [{"role": "user", "content": json.dumps({
-                   "message": text, "pouring": beers, "recently_off": recent, "also_pouring": also,
+                   "message": text, "pouring": beers, "recently_off": recent, "also_pouring": also, "na_pouring": na,
                    "computa_mentioned": bool(woke)})}]}
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(payload).encode(),
                                  headers={"x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01",
@@ -991,8 +1033,12 @@ def handle_one(msg, data, queue, channel, action, item, extra):
         elif not reply and match_also(item, data.get("also") if isinstance(data.get("also"), list) else ALSO_DEFAULT):
             side = match_also(item, also_list(data)); set_flavors(side, [])
             change = "also pouring: %s out" % side["name"]
-            reply = (":white_check_mark: *%s* is out - the panel now says _ask your bartender_. Say _\"%s is now <flavor>\"_ when the "
-                     "next one's on, or _\"remove %s from also pouring\"_ to take the whole row down." % (side["name"], side["name"].lower(), side["name"].lower()))
+            if side.get("na"):
+                reply = (":white_check_mark: *%s* is out - the phone menu's N/A line goes back to plain. Say _\"%s is now <maker and flavor>\"_ "
+                         "when the next one's on." % (side["name"], side["name"].lower()))
+            else:
+                reply = (":white_check_mark: *%s* is out - the panel now says _ask your bartender_. Say _\"%s is now <flavor>\"_ when the "
+                         "next one's on, or _\"remove %s from also pouring\"_ to take the whole row down." % (side["name"], side["name"].lower(), side["name"].lower()))
         elif not reply and match_flavor(item, also_list(data))[0]:
             row, fl = match_flavor(item, also_list(data))
             left = [f for f in _flavors(row) if f != fl]
@@ -1029,6 +1075,9 @@ def handle_one(msg, data, queue, channel, action, item, extra):
                 reply = ":beer: *%s* is pouring -%s" % (already["name"], lvl)
             else:
                 reply = ":beer: *%s* is already pouring - nothing to do. Add a level to update it: _\"%s is back on, 6bbl in a 10bbl\"_." % (already["name"], already["name"])
+        elif says_na(item) and match_also(item, also_list(data)):
+            side = match_also(item, also_list(data))         # "na kombucha is back": a line, not a beer with a record to restore
+            reply = ":grey_question: Tell me what's on and the phone menu follows: _\"%s is now <maker and flavor>\"_." % side["name"].lower()
         else:
             ok, sq_reply, _ = square_move(item, back=True)
             if sq_reply:
@@ -1183,11 +1232,26 @@ def handle_one(msg, data, queue, channel, action, item, extra):
             side = match_also(item, also_list(data))
             if side:
                 side["sub"] = extra; change = "also pouring: ~%s" % side["name"]
-                reply = ":pencil2: *%s* now reads _%s_ on the Also Pouring panel." % (side["name"], extra)
+                reply = ":pencil2: *%s* now reads _%s_ on %s." % (side["name"], extra, where_it_shows(side))
+                if side.get("na"):
+                    reply += " It isn't on the wall, and Hard Kombucha is untouched."
+            elif says_na(item):
+                queue.append({"ts": ts, "action": "flavor_offlist", "item": item, "flavor": extra, "text": msg.get("text", "")})
+                reply = ":grey_question: There's no N/A line for *%s* yet - logged for Colby." % na_core(item)
             else:
                 queue.append({"ts": ts, "action": "flavor_offlist", "item": item, "flavor": extra,
                               "text": msg.get("text", "")})
                 reply = ":grey_question: *%s* isn't on the tap list or the Also Pouring panel - logged for Colby." % item
+
+    elif action == "na_ask":
+        side = match_also(item, also_list(data))
+        if side:
+            now = (side.get("sub") or "").strip()
+            reply = (":grey_question: New N/A kombucha? The phone menu's N/A line reads _%s_ right now. To change it, type _na kombucha is now_ "
+                     "followed by the maker and flavor. (Plain _kombucha_ still means the hard one on the wall.)" % (now or NO_FLAVOR))
+        else:
+            queue.append({"ts": ts, "action": "flavor_offlist", "item": item, "flavor": "", "text": msg.get("text", "")})
+            reply = ":grey_question: There's no N/A kombucha line set up yet - logged for Colby."
 
     elif action == "sash":
         b = match_beer(item, beers)

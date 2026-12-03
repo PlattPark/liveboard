@@ -477,6 +477,49 @@ check("86 one and the other three stay", lst[0]["sub"], "Hot Honey Toddy \u00b7 
 check("the command itself is read as taking that drink off", c.parse("86 honey butter rum")[:2], ("remove", "honey butter rum"))
 check("and putting one back", c.parse("add honey butter rum to hot cocktails")[:2], ("also_flavor_add", "hot cocktails"))
 
+# ---- 13. the N/A kombucha on the draft line (Dec 3 2026) -------------------------------------------------------------
+# Jules: "New NA Kombucha on tap in the usual spot", then "From On The Fence Kombucha (local out of Englewood)". Nothing
+# read it and there was nowhere to put it; the how-to's "kombucha is now ..." would have overwritten Hard Kombucha.
+# Now there is an N/A row (not on the wall, on the phone menu's N/A list) that only N/A words can reach.
+def na_wall():
+    return {"beers": [], "recent": [], "also": [
+        {"name": "Hot Cocktails", "sub": "Hot Honey Toddy \u00b7 Honey Butter Rum", "price": "$11\u201312"},
+        {"name": "Dry Cider", "sub": "2 Towns", "price": "$9"},
+        {"name": "Hard Kombucha", "sub": "Boochcraft Kiwi Citrus", "price": "$9"},
+        {"name": "N/A Kombucha", "sub": "On draft from On The Fence Kombucha, Englewood", "na": True}]}
+
+def says(text, data=None):
+    """What one Slack message does: (the hard row's line, the N/A row's line, the reply)."""
+    d = data or na_wall()
+    r = c.handle({"text": text, "ts": "1.000001", "user": "U1"}, d, [], "C0AQ68G7DRB")
+    rows = {a["name"]: a for a in d["also"]}
+    reply = (r[1][2] if r and r[1] else "") if isinstance(r, tuple) else ""
+    return rows["Hard Kombucha"]["sub"], rows["N/A Kombucha"]["sub"], reply
+
+HARD, NA0 = "Boochcraft Kiwi Citrus", "On draft from On The Fence Kombucha, Englewood"
+h, n, r = says("New NA Kombucha on tap in the usual spot")
+check("her message changes nothing", (h, n), (HARD, NA0))
+check("and is answered with the line to type", "na kombucha is now" in r and NA0 in r, True)
+check("the maker on its own line is still just talk", says("From On The Fence Kombucha (local out of Englewood)"), (HARD, NA0, ""))
+h, n, r = says("na kombucha is now On The Fence Four Thieves")
+check("the N/A line takes the new one", (h, n), (HARD, "On The Fence Four Thieves"))
+check("and the reply says where it shows", "phone menu" in r and "Hard Kombucha is untouched" in r, True)
+check("said with a colon instead", says("new na kombucha: On The Fence Four Thieves")[:2], (HARD, "On The Fence Four Thieves"))
+check("or as N/A, or spelled out", [says(t)[:2] for t in ("N/A kombucha is now Rowdy Mermaid Ginger", "non-alcoholic kombucha is now Rowdy Mermaid Ginger")],
+      [(HARD, "Rowdy Mermaid Ginger")] * 2)
+check("plain kombucha is still the hard one", says("kombucha is now Boochcraft Grapefruit")[:2], ("Boochcraft Grapefruit", NA0))
+check("86 kombucha empties the hard row only", says("86 kombucha")[:2], ("ask your bartender", NA0))
+check("86 na kombucha empties the N/A line only", says("86 na kombucha")[:2], (HARD, "ask your bartender"))
+check("it is back: asks what is on instead of hunting for a beer", "n/a kombucha is now" in says("na kombucha is back")[2], True)
+d = na_wall(); d["also"] = d["also"][::-1]
+check("none of it depends on the order of the rows", (says("kombucha is now Boochcraft Grapefruit", d)[:2], says("na kombucha is now On The Fence Four Thieves", d)[:2]),
+      (("Boochcraft Grapefruit", NA0), ("Boochcraft Grapefruit", "On The Fence Four Thieves")))
+d = na_wall(); d["also"] = [a for a in d["also"] if not a.get("na")]
+r = c.handle({"text": "na kombucha is now On The Fence Four Thieves", "ts": "1.000001", "user": "U1"}, d, [], "C0AQ68G7DRB")
+check("with no N/A row it says so and leaves Hard Kombucha alone", (d["also"][-1]["sub"], "no N/A line" in r[1][2]), (HARD, True))
+check("N/A words never reach a wall row", [c.match_also(t, na_wall()["also"]) and c.match_also(t, na_wall()["also"])["name"] for t in ("na cider", "na cocktails", "n/a beer")], [None, None, None])
+check("a word with na inside it is not N/A", [c.says_na(t) for t in ("nadare", "banana kombucha", "Tropical Snow Dance", "na kombucha", "N/A", "non-alc")], [False, False, False, True, True, True])
+
 print("%d passed, %d failed" % (PASS[0], len(FAIL)))
 for f in FAIL:
     print("  FAIL " + f)
