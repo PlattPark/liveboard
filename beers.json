@@ -515,6 +515,11 @@
    "name": "Hard Kombucha",
    "sub": "Boochcraft Kiwi Citrus",
    "price": "$9"
+  },
+  {
+   "name": "N/A Kombucha",
+   "sub": "On draft from On The Fence Kombucha, Englewood",
+   "na": true
   }
  ],
  "card": {
