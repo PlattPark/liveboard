@@ -477,6 +477,11 @@
  },
  "also": [
   {
+   "name": "Hot Cocktails",
+   "sub": "Hot Honey Toddy · Fireside Cider · Alpine Aperol Cider · Candy Cane Lane",
+   "price": "$11–12"
+  },
+  {
    "name": "Dry Cider",
    "sub": "2 Towns",
    "price": "$9"
