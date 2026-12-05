@@ -2,7 +2,7 @@
  "four_packs": "4-packs to go: Astronaut Amber &amp; Chela Morena $15 \u00b7 Pistachio $16 \u00b7 Plattmosphere &amp; Tropical Snow Dance $18 \u00b7 also at gatesdeli.com for pickup.",
  "also_reg": {
   "cidertaster": "$4",
-  "hotcocktails": "$11\u201312",
+  "hotcocktails": "$10\u201312",
   "drycider": "$9",
   "harditaliansoda": "$9",
   "transfusion": "$12",
@@ -10,7 +10,7 @@
   "seasonalcider": "$9",
   "hardkombucha": "$9"
  },
- "report_key": "d78a7506c6d327e9493f91c0a35edb5c22f2e2d8",
+ "report_key": "7d926ae2460d36cc24fc05ea3d57df50e61e3a98",
  "hot_reg": {
   "hothoneytoddy": {
    "price": "$12",
@@ -28,8 +28,8 @@
    "desc": "Spiced apple cider, Aperol, orange"
   },
   "candycanelane": {
-   "price": "$12",
-   "amount": 12.0,
+   "price": "$10",
+   "amount": 10.0,
    "desc": "Hot cocoa, peppermint schnapps, half-and-half, whipped cream, crushed candy canes"
   }
  }
