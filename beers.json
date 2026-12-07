@@ -1,7 +1,7 @@
 {
  "_comment": "What's pouring at Platt Park. The board AND the menu both read this file - edit here, nothing else. 'note' is the menu tasting line; 'remainingOz' drives the tank fill. 'medals' = [{comp, level, year, show}]: show 'wall' = plaque on the tank + menu line (GABF / US Open / State Fair / World Beer Cup / Brewers Cup), 'menu' = menu line only, 'site' = record only (DIBC and other points-based comps - never the wall or the menu). Computa: 'nutorious medal: US Open gold 2026' / 'take the bronze off nutorious wall'.",
- "updated": "2026-12-07T03:18:09+00:00",
- "updatedBy": "kegs by the register: Plattmosphere 230 oz, Verboten Stealth Haze 770 oz",
+ "updated": "2026-12-07T18:49:52+00:00",
+ "updatedBy": "Tropical Snow Dance level 3.5 (sheet); Astronaut Amber level 3.0 (sheet); Phaded level 3.5 (sheet); Platt Park Porter level 7.6 (sheet); Platty Lite level 9.0 (sheet); Madagascar Dream level 13.6 (sheet); Grandma's Pumpkin Pie level 2.7 (sheet); Plattmosphere level 6.9 (sheet)",
  "beers": [
   {
    "id": "platty-lite",
@@ -16,7 +16,7 @@
    "tall": true,
    "color": "#e3c25a",
    "colorTop": "#f2dc8a",
-   "remainingOz": 44044,
+   "remainingOz": 35712,
    "tappedDaysAgo": 0,
    "note": "the all-day lager",
    "wall": "Light Lager · all-day",
@@ -28,7 +28,7 @@
      "show": "wall"
     }
    ],
-   "levelAt": "2026-11-30T20:01:02.530Z"
+   "levelAt": "2026-12-07T18:46:18.878Z"
   },
   {
    "id": "astronaut-amber",
@@ -42,7 +42,7 @@
    "vesselLabel": "10 BBL",
    "color": "#a8542a",
    "colorTop": "#c97648",
-   "remainingOz": 17459,
+   "remainingOz": 11904,
    "tappedDaysAgo": 0,
    "note": "malty, smooth, toasty",
    "wall": "Amber · malty, smooth",
@@ -54,7 +54,7 @@
      "show": "site"
     }
    ],
-   "levelAt": "2026-11-30T20:01:02.530Z"
+   "levelAt": "2026-12-07T18:46:18.878Z"
   },
   {
    "id": "madagascar-dream",
@@ -68,11 +68,11 @@
    "vesselLabel": "20 BBL",
    "color": "#c9973c",
    "colorTop": "#e6bd6e",
-   "remainingOz": 61107,
+   "remainingOz": 53964,
    "tappedDaysAgo": 0,
    "note": "Madagascar vanilla on nitro velvet",
    "wall": "Vanilla Cream · Nitro",
-   "levelAt": "2026-11-30T20:01:02.530Z"
+   "levelAt": "2026-12-07T18:46:18.878Z"
   },
   {
    "id": "grandma-s-pumpkin-pie",
@@ -83,14 +83,14 @@
    "price10": 6.0,
    "vessel": "tank10",
    "vesselLabel": "10 BBL",
-   "remainingOz": 12300,
+   "remainingOz": 10713,
    "tappedDaysAgo": 0,
    "color": "#d0a04a",
    "colorTop": "#e4bd78",
    "rating": 0,
    "note": "pumpkin pie spice, contains lactose",
    "wall": "Pumpkin Nitro Ale · contains lactose",
-   "levelAt": "2026-11-30T20:01:02.530Z"
+   "levelAt": "2026-12-07T18:46:18.878Z"
   },
   {
    "id": "witbier",
@@ -123,7 +123,7 @@
    "tall": true,
    "color": "#d69a2b",
    "colorTop": "#eebd55",
-   "remainingOz": 17856,
+   "remainingOz": 13888,
    "tappedDaysAgo": 0,
    "note": "all Mosaic · grapefruit, crisp",
    "wall": "Mosaic IPA · crisp",
@@ -135,7 +135,7 @@
      "show": "site"
     }
    ],
-   "levelAt": "2026-11-30T20:01:02.530Z"
+   "levelAt": "2026-12-07T18:46:18.878Z"
   },
   {
    "id": "phaded",
@@ -146,14 +146,14 @@
    "price10": 5.5,
    "vessel": "tank10",
    "vesselLabel": "10 BBL",
-   "remainingOz": 16665,
+   "remainingOz": 13888,
    "tappedDaysAgo": 0,
    "color": "#d69a2b",
    "colorTop": "#eebd55",
    "rating": 0,
    "note": "our pale ale",
    "tappedAt": 1792865500378,
-   "levelAt": "2026-11-30T20:01:02.530Z"
+   "levelAt": "2026-12-07T18:46:18.878Z"
   },
   {
    "id": "plattmosphere",
@@ -163,12 +163,12 @@
    "price10": 6.25,
    "price": 8.5,
    "rating": 3.82,
-   "vessel": "keg-half",
-   "vesselLabel": "1/2 BBL",
+   "vessel": "tank10",
+   "vesselLabel": "10 BBL",
    "tall": true,
    "color": "#d9a83c",
    "colorTop": "#efc76a",
-   "remainingOz": 230,
+   "remainingOz": 27379,
    "tappedDaysAgo": 0,
    "note": "the flagship hazy",
    "wall": "Hazy IPA · the flagship",
@@ -180,7 +180,7 @@
      "show": "wall"
     }
    ],
-   "levelAt": "2026-12-07T03:18:09+00:00"
+   "levelAt": "2026-12-07T18:46:18.878Z"
   },
   {
    "id": "platt-park-porter",
@@ -191,7 +191,7 @@
    "price10": 6.0,
    "vessel": "tank10",
    "vesselLabel": "10 BBL",
-   "remainingOz": 32537,
+   "remainingOz": 30156,
    "tappedDaysAgo": 0,
    "color": "#3d2317",
    "colorTop": "#5c3a26",
@@ -205,7 +205,7 @@
     "Porter"
    ],
    "tappedAt": 1795199903812,
-   "levelAt": "2026-11-30T20:01:02.530Z"
+   "levelAt": "2026-12-07T18:46:18.878Z"
   },
   {
    "id": "verboten-stealth-haze",
