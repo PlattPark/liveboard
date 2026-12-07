@@ -24,7 +24,7 @@
    },
    "Astronaut Amber": {
     "base": "2026-11-30T20:01:02.530Z",
-    "oz": 2010.0,
+    "oz": 2022.0,
     "pints": 116.0
    },
    "Nutorious": {
@@ -34,8 +34,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-11-30T20:01:02.530Z",
-    "oz": 2302.0,
-    "pints": 137.0
+    "oz": 2334.0,
+    "pints": 139.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-11-30T20:01:02.530Z",
@@ -74,8 +74,8 @@
    },
    "Platt Park Porter": {
     "base": "2026-11-30T20:01:02.530Z",
-    "oz": 2036.0,
-    "pints": 121.0
+    "oz": 2052.0,
+    "pints": 122.0
    },
    "Verboten Stealth Haze": {
     "base": "2026-12-07T03:18:09+00:00",
@@ -83,7 +83,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-07T04:31:24+00:00",
+  "orders_since": "2026-12-07T05:02:05+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
