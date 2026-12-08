@@ -19,8 +19,8 @@
   "ledger": {
    "Platty Lite": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 144.0,
-    "pints": 9.0
+    "oz": 160.0,
+    "pints": 10.0
    },
    "Astronaut Amber": {
     "base": "2026-12-07T18:46:18.878Z",
@@ -69,13 +69,13 @@
    },
    "Plattmosphere": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 208.0,
-    "pints": 13.0
+    "oz": 256.0,
+    "pints": 16.0
    },
    "Platt Park Porter": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 128.0,
-    "pints": 8.0
+    "oz": 144.0,
+    "pints": 9.0
    },
    "Verboten Stealth Haze": {
     "base": "2026-12-08T01:38:02+00:00",
@@ -83,7 +83,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-08T01:38:02+00:00",
+  "orders_since": "2026-12-08T02:08:40+00:00",
   "pitcher_oz": 64.0,
   "last": {
    "Platty Lite": false,
