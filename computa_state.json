@@ -19,8 +19,8 @@
   "ledger": {
    "Platty Lite": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 128.0,
-    "pints": 8.0
+    "oz": 144.0,
+    "pints": 9.0
    },
    "Astronaut Amber": {
     "base": "2026-12-07T18:46:18.878Z",
@@ -34,13 +34,13 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 48.0,
-    "pints": 3.0
+    "oz": 64.0,
+    "pints": 4.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 58.0,
-    "pints": 3.0
+    "oz": 74.0,
+    "pints": 4.0
    },
    "Witbier": {
     "base": "2026-11-30T20:01:02.530Z",
@@ -49,8 +49,8 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 112.0,
-    "pints": 7.0
+    "oz": 128.0,
+    "pints": 8.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -59,8 +59,8 @@
    },
    "Phaded": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 116.0,
-    "pints": 6.0
+    "oz": 132.0,
+    "pints": 7.0
    },
    "Half Acre Waybird": {
     "base": "2026-11-21T22:07:10+00:00",
@@ -69,8 +69,8 @@
    },
    "Plattmosphere": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 176.0,
-    "pints": 11.0
+    "oz": 208.0,
+    "pints": 13.0
    },
    "Platt Park Porter": {
     "base": "2026-12-07T18:46:18.878Z",
@@ -78,12 +78,12 @@
     "pints": 8.0
    },
    "Verboten Stealth Haze": {
-    "base": "2026-12-07T03:18:09+00:00",
-    "oz": 32.0,
-    "pints": 2.0
+    "base": "2026-12-08T01:38:02+00:00",
+    "oz": 0,
+    "pints": 0
    }
   },
-  "orders_since": "2026-12-08T01:22:47+00:00",
+  "orders_since": "2026-12-08T01:38:02+00:00",
   "pitcher_oz": 64.0,
   "last": {
    "Platty Lite": false,
