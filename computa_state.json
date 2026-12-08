@@ -24,8 +24,8 @@
    },
    "Astronaut Amber": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 96.0,
-    "pints": 6.0
+    "oz": 112.0,
+    "pints": 7.0
    },
    "Nutorious": {
     "base": "2026-11-16T19:58:54.111Z",
@@ -49,8 +49,8 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 176.0,
-    "pints": 11.0
+    "oz": 192.0,
+    "pints": 12.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -69,21 +69,21 @@
    },
    "Plattmosphere": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 352.0,
-    "pints": 22.0
+    "oz": 368.0,
+    "pints": 23.0
    },
    "Platt Park Porter": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 144.0,
-    "pints": 9.0
+    "oz": 160.0,
+    "pints": 10.0
    },
    "Verboten Stealth Haze": {
-    "base": "2026-12-08T01:38:02+00:00",
+    "base": "2026-12-08T04:20:13+00:00",
     "oz": 0,
     "pints": 0
    }
   },
-  "orders_since": "2026-12-08T03:49:39+00:00",
+  "orders_since": "2026-12-08T04:20:13+00:00",
   "pitcher_oz": 64.0,
   "last": {
    "Platty Lite": false,
