@@ -24,8 +24,8 @@
    },
    "Astronaut Amber": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 48.0,
-    "pints": 3.0
+    "oz": 64.0,
+    "pints": 4.0
    },
    "Nutorious": {
     "base": "2026-11-16T19:58:54.111Z",
@@ -49,8 +49,8 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 96.0,
-    "pints": 6.0
+    "oz": 112.0,
+    "pints": 7.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -83,8 +83,8 @@
     "pints": 2.0
    }
   },
-  "orders_since": "2026-12-08T00:21:32+00:00",
-  "pitcher_oz": 0,
+  "orders_since": "2026-12-08T00:52:09+00:00",
+  "pitcher_oz": 32.0,
   "last": {
    "Platty Lite": false,
    "Astronaut Amber": false,
