@@ -34,8 +34,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 224.0,
-    "pints": 14.0
+    "oz": 240.0,
+    "pints": 15.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-07T18:46:18.878Z",
@@ -59,8 +59,8 @@
    },
    "Phaded": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 356.0,
-    "pints": 21.0
+    "oz": 372.0,
+    "pints": 22.0
    },
    "Half Acre Waybird": {
     "base": "2026-11-21T22:07:10+00:00",
@@ -78,12 +78,12 @@
     "pints": 15.0
    },
    "Verboten Stealth Haze": {
-    "base": "2026-12-09T01:36:05+00:00",
-    "oz": 26.0,
-    "pints": 1.0
+    "base": "2026-12-09T04:22:36+00:00",
+    "oz": 0,
+    "pints": 0
    }
   },
-  "orders_since": "2026-12-09T04:07:12+00:00",
+  "orders_since": "2026-12-09T04:22:36+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
