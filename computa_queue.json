@@ -198,5 +198,12 @@
   "action": "restore_unknown",
   "item": "stealth hazy",
   "text": "<@U0C2GMAT8CD> stealth hazy is back on "
+ },
+ {
+  "ts": "1796784451.045899",
+  "action": "flavor_offlist",
+  "item": "hard combucha flavor",
+  "flavor": "hibiscus lemonade",
+  "text": "<@U0C2GMAT8CD> hard combucha flavor is now hibiscus lemonade "
  }
 ]
