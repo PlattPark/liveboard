@@ -1,7 +1,7 @@
 {
  "_comment": "What's pouring at Platt Park. The board AND the menu both read this file - edit here, nothing else. 'note' is the menu tasting line; 'remainingOz' drives the tank fill. 'medals' = [{comp, level, year, show}]: show 'wall' = plaque on the tank + menu line (GABF / US Open / State Fair / World Beer Cup / Brewers Cup), 'menu' = menu line only, 'site' = record only (DIBC and other points-based comps - never the wall or the menu). Computa: 'nutorious medal: US Open gold 2026' / 'take the bronze off nutorious wall'.",
- "updated": "2026-12-09T01:36:05+00:00",
- "updatedBy": "kegs by the register: Verboten Stealth Haze 606 oz",
+ "updated": "2026-12-09T02:48:10+00:00",
+ "updatedBy": "also pouring: ~Hard Kombucha",
  "beers": [
   {
    "id": "platty-lite",
@@ -513,7 +513,7 @@
   },
   {
    "name": "Hard Kombucha",
-   "sub": "Boochcraft Kiwi Citrus",
+   "sub": "hibiscus lemonade on also pouring",
    "price": "$9"
   },
   {
