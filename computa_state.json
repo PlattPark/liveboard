@@ -79,12 +79,12 @@
    },
    "Verboten Stealth Haze": {
     "base": "2026-12-09T05:23:14+00:00",
-    "oz": 0,
-    "pints": 0
+    "oz": 16.0,
+    "pints": 1.0
    }
   },
-  "orders_since": "2026-12-09T18:21:49+00:00",
-  "pitcher_oz": 32.0,
+  "orders_since": "2026-12-09T19:22:41+00:00",
+  "pitcher_oz": 128.0,
   "last": {
    "Platty Lite": false,
    "Astronaut Amber": false,
