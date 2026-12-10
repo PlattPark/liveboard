@@ -78,7 +78,7 @@
     "pints": 19.0
    },
    "Verboten Stealth Haze": {
-    "base": "2026-12-10T05:54:15+00:00",
+    "base": "2026-12-10T19:56:14+00:00",
     "oz": 0,
     "pints": 0
    },
@@ -88,7 +88,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-10T19:41:01+00:00",
+  "orders_since": "2026-12-10T19:56:14+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
