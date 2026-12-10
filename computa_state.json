@@ -13,7 +13,8 @@
    "Nadare": "SVJAPPZN6535QTMJR65YPOGB",
    "Plattmosphere": "LE3A7NDH6QQBYNA6EJHGA2UK",
    "Oktoberfest": "5XXWEJB4FXYY3AIUF6SJDTG5",
-   "Platt Park Porter": "5JQJH3TU3JTARWATYZZ76RDA"
+   "Platt Park Porter": "5JQJH3TU3JTARWATYZZ76RDA",
+   "Belle Luci": "5XXWEJB4FXYY3AIUF6SJDTG5"
   },
   "ledger_v": 2,
   "ledger": {
@@ -97,7 +98,8 @@
    "Nadare": false,
    "Plattmosphere": false,
    "Oktoberfest": false,
-   "Platt Park Porter": false
+   "Platt Park Porter": false,
+   "Belle Luci": false
   },
   "sales_posted": "2026-12-10"
  },
