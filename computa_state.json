@@ -19,8 +19,8 @@
   "ledger": {
    "Platty Lite": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 1002.0,
-    "pints": 58.0
+    "oz": 1066.0,
+    "pints": 62.0
    },
    "Astronaut Amber": {
     "base": "2026-12-07T18:46:18.878Z",
@@ -34,8 +34,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 410.0,
-    "pints": 25.0
+    "oz": 426.0,
+    "pints": 26.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-07T18:46:18.878Z",
@@ -69,8 +69,8 @@
    },
    "Plattmosphere": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 1220.0,
-    "pints": 75.0
+    "oz": 1236.0,
+    "pints": 76.0
    },
    "Platt Park Porter": {
     "base": "2026-12-07T18:46:18.878Z",
@@ -83,7 +83,7 @@
     "pints": 2.0
    }
   },
-  "orders_since": "2026-12-10T02:22:53+00:00",
+  "orders_since": "2026-12-10T02:53:05+00:00",
   "pitcher_oz": 384.0,
   "last": {
    "Platty Lite": false,
