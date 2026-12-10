@@ -34,8 +34,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 426.0,
-    "pints": 26.0
+    "oz": 442.0,
+    "pints": 27.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-07T18:46:18.878Z",
@@ -69,13 +69,13 @@
    },
    "Plattmosphere": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 1438.0,
-    "pints": 88.0
+    "oz": 1454.0,
+    "pints": 89.0
    },
    "Platt Park Porter": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 308.0,
-    "pints": 18.0
+    "oz": 324.0,
+    "pints": 19.0
    },
    "Verboten Stealth Haze": {
     "base": "2026-12-10T05:54:15+00:00",
@@ -88,7 +88,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-10T19:10:34+00:00",
+  "orders_since": "2026-12-10T19:41:01+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
