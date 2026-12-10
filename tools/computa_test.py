@@ -588,6 +588,28 @@ check("but not without the N/A word", rows["N/A Kombucha"]["sub"], "ask your bar
 before = json.dumps(hot_wall(), sort_keys=True); d14 = hot_wall(); talk(d14, "candy cane lane is back")
 check("a drink that was never 86'd: nothing on the panel moves", json.dumps(d14, sort_keys=True), before)
 
+# ---- 15. Belle Luci (Dec 10 2026): "out of" as a tagline, "&amp;" on the menu, a wall line the TV never drew ---------------
+d15 = {"beers": wall(), "recent": []}
+out = c.handle({"ts": "15.0", "text": "New beer: Belle Luci - Italian Pilsner, 5.3%, 9bbl out of 10bbl, $7.50 for 16oz, $5.50 for 10oz"}, d15, [], "C0AQ68G7DRB")
+bl = next((b for b in d15["beers"] if b["name"] == "Belle Luci"), None)
+check("Belle Luci goes up", bl is not None)
+if bl:
+    check("'9bbl out of 10bbl' is a level, not a tagline", (bl.get("note"), bl["remainingOz"], bl["vesselLabel"]), (None, 35712, "10 BBL"))
+    check("and the prices are the ones she typed", (bl["price"], bl["price10"]), (7.5, 5.5))
+    check("the reply has no stray line", "out of" in out[1][2], False)
+    out = c.handle({"ts": "15.1", "text": "Belle Luci wall line: crisp &amp; hoppy"}, d15, [], "C0AQ68G7DRB")
+    check("a tagline with no note yet: one line, style first, a real ampersand", (bl.get("wall"), bl.get("note")), ("Italian Pilsner · crisp & hoppy", None))
+    bl["note"] = "out of"                                   # the wall as it stood that afternoon
+    out = c.handle({"ts": "15.2", "text": "Belle Luci wall line: crisp &amp; hoppy"}, d15, [], "C0AQ68G7DRB")
+    check("a wall line replaces the tagline the TV draws", (bl["note"], bl["wall"]), ("crisp & hoppy", "Italian Pilsner · crisp & hoppy"))
+    check("and the reply says what each screen reads", ("Italian Pilsner / crisp & hoppy" in out[1][2], "on the menu" in out[1][2]), (True, True))
+    c.handle({"ts": "15.3", "text": "Belle Luci wall line: Italian Pilsner · snappy"}, d15, [], "C0AQ68G7DRB")
+    check("a whole line is kept as typed, and its tail is the tagline", (bl["wall"], bl["note"]), ("Italian Pilsner · snappy", "snappy"))
+    out = c.handle({"ts": "15.4", "text": "Belle Luci note: floral &amp; dry"}, d15, [], "C0AQ68G7DRB")
+    check("a note is the TV's tagline and leaves the menu line alone", (bl["note"], bl["wall"], "on the wall." in out[1][2]), ("floral & dry", "Italian Pilsner · snappy", True))
+check("6bbl out of a 10bbl", lvl("chela is back on, 6bbl out of a 10bbl")[:3], (23808, "tank10", "10 BBL"))
+check("a mention still wakes it after unescaping", c.mentioned(c.unslack("<@U0C2GMAT8CD> 86 chela")), True)
+
 print("%d passed, %d failed" % (PASS[0], len(FAIL)))
 for f in FAIL:
     print("  FAIL " + f)

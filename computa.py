@@ -641,7 +641,7 @@ BBL_OZ = 3968                       # one barrel in ounces
 _BBL_NUM  = r"(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?|\.\d+|half(?:\s+an?)?|a\s+half)"
 _BBL_UNIT = r"\s*-?\s*(?:bbls?|barrels?)\b"
 LEVEL_RE = re.compile(r"(?<![\w/.$])(" + _BBL_NUM + r")" + _BBL_UNIT +
-                      r"(?:\s+(?:in|of)\s+(?:an?\s+|the\s+)?(" + _BBL_NUM + r")" + _BBL_UNIT + r")?", re.I)
+                      r"(?:\s+(?:in|of|out\s+of)\s+(?:an?\s+|the\s+)?(" + _BBL_NUM + r")" + _BBL_UNIT + r")?", re.I)
 WALL_VESSELS = ("1/2 BBL", "10 BBL", "20 BBL")      # the sizes the wall can draw
 
 def _bbl(s):
@@ -1012,8 +1012,15 @@ DIDNT_CATCH = (":thinking_face: Didn't catch that. One command per line, like:\n
                "`86 nadare` · `nadare is back on, 4bbl in a 10bbl` · `nadare is on last keg` · "
                "`nadare is now $8` · `nadare wall line: Rice Lager · crisp` · `New beer: Name — Style, 5.2%, notes`")
 
+def unslack(text):
+    """Slack sends & < > as &amp; &lt; &gt;. Dec 10 2026: 'crisp & hoppy' went into beers.json as 'crisp &amp; hoppy'
+    and the QR menu printed the entity. Everything Computa stores comes through here first."""
+    return (text or "").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+
+
 def handle(msg, data, queue, channel):
-    text = msg.get("text", "")
+    msg = dict(msg, text=unslack(msg.get("text", "")))
+    text = msg["text"]
     cmds = parse_all(text)
     read_as = ""
     if not cmds and ANTHROPIC_KEY and "`" not in text and len(text) <= 600 and (mentioned(text) or about_a_beer(text, data)):
@@ -1245,9 +1252,27 @@ def handle_one(msg, data, queue, channel, action, item, extra):
     elif action in ("wall", "note"):
         b = match_beer(item, beers)
         if b:
-            b[action] = extra
+            # Dec 10 2026: "Belle Luci wall line: crisp & hoppy" was answered with a tick and the TV kept its old
+            # line. The TV draws the style with the note under it and only falls back to "wall" for a beer with
+            # no note; the QR menu is what prints "wall". So a wall line now lands in both places, and the reply
+            # says what each one reads.
+            style = (b.get("style") or "").strip()
+            if action == "note":
+                b["note"] = extra
+            else:
+                whole = "·" in extra or bool(style and extra.lower().startswith(style.lower()))
+                if whole:                    # "Rice Lager · crisp": the whole line as typed
+                    b["wall"] = extra
+                    tag = (extra[len(style):] if style and extra.lower().startswith(style.lower()) else extra.split("·", 1)[1]).strip(" ·,-—")
+                else:                        # "crisp & hoppy": a tagline, so the menu line gets the style in front
+                    b["wall"] = ("%s · %s" % (style, extra)) if style else extra
+                    tag = extra
+                if b.get("note") and tag:
+                    b["note"] = tag
             change = "%s %s line" % (b["name"], action)
-            reply = (":pencil2: *%s* now reads _%s_ on the %s." % (b["name"], extra, "wall" if action == "wall" else "menu"))
+            on_tv = ("%s / %s" % (style, b["note"]) if style else b["note"]) if b.get("note") else (b.get("wall") or style)
+            reply = ":pencil2: *%s* now reads _%s_ on the wall" % (b["name"], on_tv)
+            reply += (" and _%s_ on the menu." % b["wall"]) if action == "wall" else "."
         else:
             reply = ":grey_question: Couldn't find *%s* on the tap list." % item
 
@@ -1475,7 +1500,7 @@ def handle_one(msg, data, queue, channel, action, item, extra):
                 _t10 = ten_oz_for(beer, beers)
                 if _t10: beer["price10"] = _t10
             if beer.get("note"):     # whatever was price / tank talk is not a taste line
-                n = re.sub(r"\$\s*\d+(?:\.\d{1,2})?\s*(?:for\s+)?(?:a\s+)?\d+\s*(?:oz|ounce)\b|(?<![\w/.$])(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?|\.\d+)\s*bbls?\s*(?:in\s+(?:an?\s+)?(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?|\.\d+)\s*bbls?)?|\b(?:16|10)\s*oz\s*\$\s*\d+(?:\.\d{1,2})?", "", beer["note"], flags=re.I)
+                n = re.sub(r"\$\s*\d+(?:\.\d{1,2})?\s*(?:for\s+)?(?:a\s+)?\d+\s*(?:oz|ounce)\b|(?<![\w/.$])(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?|\.\d+)\s*bbls?\s*(?:(?:in|out\s+of|of)\s+(?:an?\s+|the\s+)?(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?|\.\d+)\s*bbls?)?(?:\s*tanks?\b)?|\b(?:16|10)\s*oz\s*\$\s*\d+(?:\.\d{1,2})?", "", beer["note"], flags=re.I)
                 n = re.sub(r"\s*[,;]\s*(?=[,;]|$)", "", n).strip(" ,;-\u2014")
                 if n: beer["note"] = n
                 else: beer.pop("note", None)
