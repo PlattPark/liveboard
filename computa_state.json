@@ -75,8 +75,8 @@
    },
    "Platt Park Porter": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 628.0,
-    "pints": 38.0
+    "oz": 660.0,
+    "pints": 40.0
    },
    "Verboten Stealth Haze": {
     "base": "2026-12-11T04:40:44+00:00",
@@ -89,7 +89,7 @@
     "pints": 42.0
    }
   },
-  "orders_since": "2026-12-11T20:11:59+00:00",
+  "orders_since": "2026-12-11T20:42:24+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
