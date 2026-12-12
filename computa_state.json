@@ -35,8 +35,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 874.0,
-    "pints": 54.0
+    "oz": 890.0,
+    "pints": 55.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-07T18:46:18.878Z",
@@ -70,8 +70,8 @@
    },
    "Plattmosphere": {
     "base": "2026-12-07T18:46:18.878Z",
-    "oz": 2750.0,
-    "pints": 166.0
+    "oz": 2798.0,
+    "pints": 169.0
    },
    "Platt Park Porter": {
     "base": "2026-12-07T18:46:18.878Z",
@@ -89,7 +89,7 @@
     "pints": 117.0
    }
   },
-  "orders_since": "2026-12-12T18:28:57+00:00",
+  "orders_since": "2026-12-12T19:15:00+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
