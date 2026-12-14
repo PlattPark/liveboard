@@ -1,7 +1,7 @@
 {
  "_comment": "What's pouring at Platt Park. The board AND the menu both read this file - edit here, nothing else. 'note' is the menu tasting line; 'remainingOz' drives the tank fill. 'medals' = [{comp, level, year, show}]: show 'wall' = plaque on the tank + menu line (GABF / US Open / State Fair / World Beer Cup / Brewers Cup), 'menu' = menu line only, 'site' = record only (DIBC and other points-based comps - never the wall or the menu). Computa: 'nutorious medal: US Open gold 2026' / 'take the bronze off nutorious wall'.",
- "updated": "2026-12-14T19:30:53+00:00",
- "updatedBy": "Tropical Snow Dance level 2.3 (sheet); Astronaut Amber level 19.3 (sheet)",
+ "updated": "2026-12-14T23:45:21+00:00",
+ "updatedBy": "kegs by the register: Verboten Stealth Haze 1648 oz",
  "beers": [
   {
    "id": "platty-lite",
@@ -216,7 +216,7 @@
    "price10": 6.25,
    "vessel": "keg-half",
    "vesselLabel": "1/2 BBL",
-   "remainingOz": 1712,
+   "remainingOz": 1648,
    "tappedDaysAgo": 0,
    "color": "#d9a83c",
    "colorTop": "#efc76a",
@@ -225,7 +225,7 @@
    "sash": "guest tap",
    "guest": true,
    "tappedAt": 1794509988943,
-   "levelAt": "2026-12-14T01:43:41+00:00",
+   "levelAt": "2026-12-14T23:45:20+00:00",
    "wall": "Hazy IPA · guest tap · Loveland"
   },
   {
