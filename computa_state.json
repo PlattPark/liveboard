@@ -85,11 +85,11 @@
    },
    "Belle Luci": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 58.0,
-    "pints": 3.0
+    "oz": 74.0,
+    "pints": 4.0
    }
   },
-  "orders_since": "2026-12-15T17:03:04+00:00",
+  "orders_since": "2026-12-15T18:20:01+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
