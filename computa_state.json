@@ -40,8 +40,8 @@
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 96.0,
-    "pints": 6.0
+    "oz": 122.0,
+    "pints": 7.0
    },
    "Witbier": {
     "base": "2026-11-30T20:01:02.530Z",
@@ -50,8 +50,8 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-12-14T19:15:39.028Z",
-    "oz": 116.0,
-    "pints": 6.0
+    "oz": 164.0,
+    "pints": 9.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -70,8 +70,8 @@
    },
    "Plattmosphere": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 318.0,
-    "pints": 18.0
+    "oz": 334.0,
+    "pints": 19.0
    },
    "Platt Park Porter": {
     "base": "2026-12-14T18:58:52.680Z",
@@ -89,8 +89,8 @@
     "pints": 3.0
    }
   },
-  "orders_since": "2026-12-15T02:47:10+00:00",
-  "pitcher_oz": 224.0,
+  "orders_since": "2026-12-15T03:17:48+00:00",
+  "pitcher_oz": 256.0,
   "last": {
    "Platty Lite": false,
    "Astronaut Amber": false,
