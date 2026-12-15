@@ -35,13 +35,13 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 208.0,
-    "pints": 13.0
+    "oz": 240.0,
+    "pints": 15.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 200.0,
-    "pints": 11.0
+    "oz": 216.0,
+    "pints": 12.0
    },
    "Witbier": {
     "base": "2026-11-30T20:01:02.530Z",
@@ -50,8 +50,8 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-12-14T19:15:39.028Z",
-    "oz": 276.0,
-    "pints": 16.0
+    "oz": 292.0,
+    "pints": 17.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -70,8 +70,8 @@
    },
    "Plattmosphere": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 488.0,
-    "pints": 28.0
+    "oz": 504.0,
+    "pints": 29.0
    },
    "Platt Park Porter": {
     "base": "2026-12-14T18:58:52.680Z",
@@ -85,11 +85,11 @@
    },
    "Belle Luci": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 158.0,
-    "pints": 8.0
+    "oz": 174.0,
+    "pints": 9.0
    }
   },
-  "orders_since": "2026-12-15T23:18:45+00:00",
+  "orders_since": "2026-12-15T23:48:50+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
