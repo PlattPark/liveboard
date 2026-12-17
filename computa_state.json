@@ -40,18 +40,18 @@
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 370.0,
-    "pints": 21.0
+    "oz": 386.0,
+    "pints": 22.0
    },
    "Witbier": {
     "base": "2026-11-30T20:01:02.530Z",
-    "oz": 2696.0,
-    "pints": 161.0
+    "oz": 2712.0,
+    "pints": 162.0
    },
    "Tropical Snow Dance": {
     "base": "2026-12-14T19:15:39.028Z",
-    "oz": 1454.0,
-    "pints": 85.0
+    "oz": 1486.0,
+    "pints": 87.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -79,9 +79,9 @@
     "pints": 20.0
    },
    "Verboten Stealth Haze": {
-    "base": "2026-12-16T04:02:21+00:00",
-    "oz": 42.0,
-    "pints": 2.0
+    "base": "2026-12-17T19:06:41+00:00",
+    "oz": 0,
+    "pints": 0
    },
    "Belle Luci": {
     "base": "2026-12-14T18:58:52.680Z",
@@ -89,7 +89,7 @@
     "pints": 37.0
    }
   },
-  "orders_since": "2026-12-17T17:09:19+00:00",
+  "orders_since": "2026-12-17T19:06:41+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
