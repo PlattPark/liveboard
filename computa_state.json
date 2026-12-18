@@ -14,7 +14,9 @@
    "Plattmosphere": "LE3A7NDH6QQBYNA6EJHGA2UK",
    "Oktoberfest": "5XXWEJB4FXYY3AIUF6SJDTG5",
    "Platt Park Porter": "5JQJH3TU3JTARWATYZZ76RDA",
-   "Belle Luci": "5XXWEJB4FXYY3AIUF6SJDTG5"
+   "Belle Luci": "5XXWEJB4FXYY3AIUF6SJDTG5",
+   "Velvet Ninja": "RE6R3Y6JCAX6RTQQIELRTR4F",
+   "Kid Decibel": "OSUMXJWGGB4LZC7SNIE2PXEF"
   },
   "ledger_v": 2,
   "ledger": {
@@ -109,7 +111,9 @@
    "Plattmosphere": false,
    "Oktoberfest": false,
    "Platt Park Porter": false,
-   "Belle Luci": false
+   "Belle Luci": false,
+   "Velvet Ninja": false,
+   "Kid Decibel": false
   },
   "sales_posted": "2026-12-18"
  },
