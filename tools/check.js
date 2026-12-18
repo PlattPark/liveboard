@@ -154,7 +154,10 @@ async function open(browser, file, iso, freeze, opt) {
       const units = [...document.querySelectorAll('#floor .unit')];
       const prices = units.map(u => R(u.querySelector('.price .tag') || u.querySelector('.price'))).filter(Boolean);
       const rows = {}; units.forEach((u, i) => { const t = Math.round(R(u).t / 40); (rows[t] = rows[t] || []).push(prices[i]); });
-      const priceGap = Math.min(999, ...Object.values((() => { const g = {}; units.forEach(u => { const t = Math.round(R(u).t / 40); (g[t] = g[t] || []).push(R(u.querySelector('.price'))); }); return g; })()).map(ps => { ps.sort((a, c) => a.l - c.l); let m = 999; for (let i = 1; i < ps.length; i++) m = Math.min(m, ps[i].l - ps[i - 1].r); return m; }));
+      // The gap is measured between the tags as they are drawn. Seven across, 4-fittext.js scales a long tag down to its
+      // column and the .price box around it keeps its unscaled width, so the boxes overlap while the tags sit 18px apart.
+      // Dec 18 2026, the first day with 13 taps: every scene failed here at -18px and #board was told the layout was broken.
+      const priceGap = Math.min(999, ...Object.values((() => { const g = {}; units.forEach(u => { const t = Math.round(R(u).t / 40); (g[t] = g[t] || []).push(R(u.querySelector('.price .tag') || u.querySelector('.price'))); }); return g; })()).map(ps => { ps.sort((a, c) => a.l - c.l); let m = 999; for (let i = 1; i < ps.length; i++) m = Math.min(m, ps[i].l - ps[i - 1].r); return m; }));
       const rowSpread = Math.max(0, ...Object.values(rows).map(ps => { const bs = ps.filter(Boolean).map(p => p.b); return bs.length > 1 ? Math.max(...bs) - Math.min(...bs) : 0; }));
       const lowest = Math.max(...units.map(u => { const p = u.querySelector('.plate'); return Math.max(R(u.querySelector('.price')).b, ...[...p.children].filter(vis).map(c => R(c).b)); }));
       const names = units.map(u => { const n = u.querySelector('.name'), r = R(u); return { over: n.scrollWidth - n.clientWidth, nb: R(n).r - r.r, na: r.l - R(n).l, name: n.textContent }; });

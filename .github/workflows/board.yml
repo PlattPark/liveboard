@@ -63,7 +63,14 @@ jobs:
           set -o pipefail
           export CHROME_PATH=$(which google-chrome)
           if [ "$ACTION" = "check" ]; then
-            node tools/check.js platt-park-live-board-v4.html 2>&1 | tee check_out.txt   # scheduled: the live wall with today's beers.json
+            # scheduled: the live wall with today's beers.json. Exit 2 is the checker itself falling over (Dec 16 2026: the
+            # test browser never started, and #board was told the beer list broke the layout). That gets one more try.
+            node tools/check.js platt-park-live-board-v4.html 2>&1 | tee check_out.txt || {
+              rc=$?
+              if [ "$rc" != "2" ]; then exit "$rc"; fi
+              echo "the checker crashed - one more try in 30s"; sleep 30
+              node tools/check.js platt-park-live-board-v4.html 2>&1 | tee check_out.txt
+            }
           elif [ "$ACTION" = "split" ]; then
             node tools/check.js dist/platt-park-live-board-v4.html --compare platt-park-live-board-v4.html
           else
@@ -76,14 +83,27 @@ jobs:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
         run: |
           python3 - <<'EOF'
-          import os, json, urllib.request, urllib.parse
+          import os, re, json, urllib.request, urllib.parse
           try: out = open("check_out.txt").read()
-          except Exception: out = "the check crashed before it could report"
-          fails = [l.strip()[5:].strip() for l in out.splitlines() if l.strip().startswith("FAIL")][:8]
-          text = (":warning: *The live wall failed its twice-daily check* - the TV still shows it, but something in today's "
-                  "beer list breaks the layout:\n" + "\n".join("\u2022 " + f for f in fails) +
-                  "\nDetails: " + os.environ.get("GITHUB_SERVER_URL", "") + "/" + os.environ.get("GITHUB_REPOSITORY", "") +
-                  "/actions/runs/" + os.environ.get("GITHUB_RUN_ID", ""))
+          except Exception: out = ""
+          fails = [l.strip()[5:].strip() for l in out.splitlines() if l.strip().startswith("FAIL")]
+          run = (os.environ.get("GITHUB_SERVER_URL", "") + "/" + os.environ.get("GITHUB_REPOSITORY", "") +
+                 "/actions/runs/" + os.environ.get("GITHUB_RUN_ID", ""))
+          if fails:
+              # one line per thing that failed, not one per scene it failed in (Dec 18 2026: eight bullets, one fault)
+              seen = {}
+              for f in fails:
+                  scene, _, what = f.partition(": ")
+                  if scene in ("also pouring", "card") and ": " in what:      # scenes named "also pouring: short card"
+                      more, _, what = what.partition(": "); scene += ": " + more
+                  seen.setdefault(re.sub(r"-?\d+(?:\.\d+)?", "#", what), [what, []])[1].append(scene)
+              lines = ["\u2022 %s - %s" % (what, ("in %d scenes" % len(sc)) if len(sc) > 1 else sc[0]) for what, sc in list(seen.values())[:6]]
+              text = (":warning: *The live wall failed its twice-daily check* - the TV still shows it, but something in today's "
+                      "beer list breaks the layout:\n" + "\n".join(lines) + "\nDetails: " + run)
+          else:
+              # no FAIL line at all: the checker fell over twice, which says nothing about the wall
+              text = (":information_source: The wall's twice-daily check could not run (its test browser did not start). "
+                      "Nothing is known to be wrong with the wall; it is checked again at the next one.\nDetails: " + run)
           req = urllib.request.Request("https://slack.com/api/chat.postMessage",
               data=urllib.parse.urlencode({"channel": "C0CALA09Z35", "text": text}).encode(),
               headers={"Authorization": "Bearer " + os.environ["SLACK_BOT_TOKEN"]})
