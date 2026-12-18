@@ -1,7 +1,7 @@
 {
  "_comment": "What's pouring at Platt Park. The board AND the menu both read this file - edit here, nothing else. 'note' is the menu tasting line; 'remainingOz' drives the tank fill. 'medals' = [{comp, level, year, show}]: show 'wall' = plaque on the tank + menu line (GABF / US Open / State Fair / World Beer Cup / Brewers Cup), 'menu' = menu line only, 'site' = record only (DIBC and other points-based comps - never the wall or the menu). Computa: 'nutorious medal: US Open gold 2026' / 'take the bronze off nutorious wall'.",
- "updated": "2026-12-18T19:07:00+00:00",
- "updatedBy": "added Velvet Ninja",
+ "updated": "2026-12-18T19:09:16+00:00",
+ "updatedBy": "Velvet Ninja wall line",
  "beers": [
   {
    "id": "platty-lite",
@@ -261,9 +261,10 @@
    "color": "#6e4a2a",
    "colorTop": "#8a5f38",
    "rating": 0,
-   "note": "wall line: dark lager",
+   "note": "dark lager",
    "levelAt": "2026-12-18T19:07:00+00:00",
-   "tappedAt": 1797620820399
+   "tappedAt": 1797620820399,
+   "wall": "Schwarzbier · dark lager"
   }
  ],
  "recent": [
