@@ -138,6 +138,9 @@ NEW_RE = re.compile(
     r"(?P<rest>.+)$", re.I | re.S)
 
 
+_FRACTION = "\u2044"      # stands in for the slash of "1/2" while the line is cut into its parts
+
+
 def parse_new_beer(text):
     """
     Handles the shapes a brewer actually writes:
@@ -156,7 +159,13 @@ def parse_new_beer(text):
         abv = float(a.group(1))
         rest = (rest[:a.start()] + " " + rest[a.end():]).strip(" ,;/—-")
 
-    parts = [p.strip(" ,;") for p in re.split(r"\s*[—–\-/|]\s*|\s*,\s*", rest) if p.strip(" ,;")]
+    # Dec 18 2026: the cut used to fall on every slash and every hyphen. "0.33bbl in a 1/2bbl" came apart at the
+    # fraction and left "in a 1" as Kid Decibel's tagline; "dry-hopped" would have read "dry, hopped" and a name like
+    # "Half-Acre Daisy Cutter" stopped at "Half". A slash between two numbers is a fraction, and a hyphen only
+    # separates when it has a space beside it ("Name - Style").
+    cut = re.sub(r"(?<=\d)\s*/\s*(?=\d)", _FRACTION, rest)
+    parts = [p.strip(" ,;").replace(_FRACTION, "/")
+             for p in re.split(r"\s*[—–/|]\s*|\s+-+\s*|\s*-+\s+|\s*,\s*", cut) if p.strip(" ,;")]
     if not parts:
         return None
 

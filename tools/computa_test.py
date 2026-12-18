@@ -610,6 +610,120 @@ if bl:
 check("6bbl out of a 10bbl", lvl("chela is back on, 6bbl out of a 10bbl")[:3], (23808, "tank10", "10 BBL"))
 check("a mention still wakes it after unescaping", c.mentioned(c.unslack("<@U0C2GMAT8CD> 86 chela")), True)
 
+# ---- 16. Jules's last weekend update (Dec 18 2026) ----------------------------------------------------------------------
+# Four messages, four wrong lines on the wall in 25 minutes: "wall line: dark lager" kept its label; "0.33bbl in a 1/2bbl"
+# left "in a 1" as the tagline; a bullet of news ("Velvet Ninja (Schwarzbier) is now on tap on the good side") was taken
+# as a style change, and the TV said ON TAP ON THE GOOD SIDE under the beer; and "update Velvet Ninja to Schwarzbier",
+# typed to repair it, went in as the tagline instead.
+d16 = {"beers": wall(), "recent": []}
+def say16(text, ts, d=None):
+    return c.handle({"ts": ts, "text": text, "user": "U1"}, d16 if d is None else d, [], "C0AQ68G7DRB")
+def beer16(name, d=None):
+    return next((b for b in (d16 if d is None else d)["beers"] if b["name"] == name), None)
+def quiet(out):
+    return out is None or (out[0] is None and out[1] is None)
+
+out = say16("New beer: Velvet Ninja - Schwarzbier, 4.8%, 9.1bbl in a 10bbl, $7.50 for 16oz, $5.50 for 10oz, wall line: dark lager", "16.0")
+vn = beer16("Velvet Ninja")
+check("Velvet Ninja goes up", vn is not None)
+if vn:
+    check("a wall line inside a new-beer message is the tagline, without its label", (vn.get("note"), vn.get("wall")), ("dark lager", "Schwarzbier · dark lager"))
+    check("with the level, prices and style as typed", (vn["remainingOz"], vn["vesselLabel"], vn["price"], vn["price10"], vn["style"]), (36108, "10 BBL", 7.5, 5.5, "Schwarzbier"))
+    check("and the reply does not read the label back", "wall line" in out[1][2].lower(), False)
+out = say16("New beer: Kid Decibel - West Coast Lager, 5.6%, 0.33bbl in a 1/2bbl, $7.50 for 16oz, $5.50 for 10oz", "16.1")
+kd = beer16("Kid Decibel")
+check("Kid Decibel goes up", kd is not None)
+if kd:
+    check("'0.33bbl in a 1/2bbl' is a third of a barrel in a half-barrel keg, never the tagline 'in a 1'",
+          (kd.get("note"), kd["remainingOz"], kd["vesselLabel"], kd["style"]), (None, 1309, "1/2 BBL", "West Coast Lager"))
+    check("and the reply has no stray line", "in a 1\n" in out[1][2] or out[1][2].rstrip().endswith("in a 1"), False)
+check("a hyphen inside a word is part of the word", (newbeer.parse_new_beer("New beer: Cold Front - Pale Ale, 5.4%, dry-hopped with Citra") or {}).get("note"), "dry-hopped with Citra")
+p = newbeer.parse_new_beer("New beer: Half-Acre Daisy Cutter - Pale Ale, 5.2%, guest tap") or {}
+check("and inside a name", (p.get("name"), p.get("style")), ("Half-Acre Daisy Cutter", "Pale Ale"))
+check("the shapes it always read still read the same",
+      [(x["name"], x["style"], x["abv"], x["note"]) for x in (newbeer.parse_new_beer(t) for t in (
+          "New beer: Fresh Hop Pale \u2014 West Coast Pale Ale, 5.8%, piney and bright",
+          "computa new tap Night Swim / Imperial Stout / 9.2% / coconut and cacao",
+          "new beer Cold Snap Pils 5.0% crisp and dry",
+          "New beer: Pilot Batch Kiwi Gose, 4.2%, tart and green",
+          "New beer: Belle Luci - Italian Pilsner, 5.3%, 9bbl out of 10bbl"))],
+      [("Fresh Hop Pale", "West Coast Pale Ale", 5.8, "piney and bright"), ("Night Swim", "Imperial Stout", 9.2, "coconut and cacao"),
+       ("Cold Snap", "Pils", 5.0, "crisp and dry"), ("Pilot Batch Kiwi Gose", "Gose", 4.2, "tart and green"),
+       ("Belle Luci", "Italian Pilsner", 5.3, "9bbl out of 10bbl")])
+
+UPDATE16 = ("Hi my cutie patoots,\n\nMy final weekend update for ya:\n\n"
+            "\u2022 Verboten guest tap has moved to the bad side and this is the final keg now that Plattmo is caught up\n"
+            "\u2022 I put on a partial keg of Kid Decibel that we were holding for Goldspot, but that will be a one and done\n"
+            "\u2022 Velvet Ninja (Schwarzbier) is now on tap on the good side\n"
+            "\u2022 <@U0AQ7KXRKUN> Can you add buttons to Square for both beers, por favor!\n"
+            "I love you all dearly and will be back to hang in the new year from the other side of the bar :kissing_heart::beers:")
+before = json.dumps(d16, sort_keys=True)
+out = say16(UPDATE16, "16.2")
+check("the weekend update is news: nothing on the wall moves", json.dumps(d16, sort_keys=True), before)
+check("and nothing is said back", quiet(out), True)
+if vn:
+    out = say16("Velvet Ninja is now on tap on the good side", "16.3")
+    check("'is now on tap' on its own line is news too", (vn["style"], quiet(out)), ("Schwarzbier", True))
+    check("so are the other ways of saying a beer is pouring", [c.parse(t) for t in (
+        "Velvet Ninja is now pouring on tap 4", "velvet ninja is now available", "Velvet Ninja is now in the cooler", "velvet ninja is now tapped")], [None, None, None, None])
+    out = say16("Plattmosphere is now caught up", "16.4")
+    pm = beer16("Plattmosphere")
+    check("words that are not a style leave the style alone, and the answer gives the line that sets one",
+          (pm["style"], "plattmosphere style:" in ((out or (None, None))[1] or ("", "", ""))[2].lower()), ("Ale", True))
+    before = json.dumps(d16, sort_keys=True)
+    out = say16("Morning all\nPlattmosphere is now caught up\nsee you tonight", "16.5")
+    check("inside a longer post the same words get no answer at all", (json.dumps(d16, sort_keys=True) == before, quiet(out)), (True, True))
+
+    vn["style"] = "On Tap On The Good Side"                # the wall as it stood at 12:30
+    out = say16("<@U0C2GMAT8CD> update Velvet Ninja to Schwarzbier", "16.6")
+    check("'update X to <a style>' sets the style, not the tagline", (vn["style"], vn.get("note"), vn.get("wall")), ("Schwarzbier", "dark lager", "Schwarzbier · dark lager"))
+    check("and is answered as a change", bool(out and out[0]), True)
+    say16("velvet ninja style: dark lager", "16.7")
+    check("'X style: Y' sets it, and the menu line follows", (vn["style"], vn.get("note"), vn.get("wall")), ("Dark Lager", "dark lager", "Dark Lager · dark lager"))
+    say16("change the style of velvet ninja to a schwarzbier", "16.8")
+    check("'change the style of X to Y'", (vn["style"], vn.get("wall")), ("Schwarzbier", "Schwarzbier · dark lager"))
+    say16("Astronaut Amber is now Amber Ale", "16.9")
+    check("'X is now <a style>' still changes a style", beer16("Astronaut Amber")["style"], "Amber Ale")
+    say16("Madagascar Dream is now Vanilla Cream \u00b7 Nitro", "16.10")
+    check("and a style with a dot in it", beer16("Madagascar Dream")["style"], "Vanilla Cream \u00b7 Nitro")
+    out = say16("update platty lite to $7", "16.11")
+    check("'update X to $7' is still a price", (beer16("Platty Lite")["price"], beer16("Platty Lite")["style"]), (7.0, "Ale"))
+    check("'update X to' something that is not a style is left for the other readers", c.parse("update kombucha to Boochcraft Grapefruit"), None)
+    check("nor is a question, a price, a tap or a wall line a style",
+          [c.parse(t) for t in ("\u2022 switch the velvet ninja style to something else?", "change tropical snow dance to west coast ipa pricing",
+                                "switch platty lite to the lager tap", "change the porter keg to the stout line", "update velvet ninja wall line to dark lager")],
+          [None, None, None, None, None])
+    check("a row of Also Pouring still takes any words, but not news of where it is",
+          (c.parse("frozen drinks is now Gone Fishing"), c.parse("hard kombucha is now on tap")), (("flavor", "frozen drinks", "Gone Fishing"), None))
+    check("what reads like a style and what does not",
+          ([c.looks_like_style(t) for t in ("Schwarzbier", "West Coast IPA", "Vanilla Cream \u00b7 Nitro", "Witbier / Blanche", "Spiced Ale \u00b7 Nitro", "K\u00f6lsch", "Slow Pour Pils")],
+           [c.looks_like_style(t) for t in ("on tap on the good side", "caught up", "my favorite", "pouring next to the IPA", "a great lager for $6")]),
+          ([True] * 7, [False] * 5))
+    out = say16("no such beer style: Schwarzbier", "16.12")
+    check("a style for a beer that is not on: it says so and changes nothing", "Couldn't find" in ((out or (None, None))[1] or ("", "", ""))[2], True)
+
+    say16("Verboten is on its final keg", "16.13")          # no Verboten on this wall: only the reading is checked
+    check("'final keg' reads as last keg", [(c.parse(t) or ())[:2] for t in ("witbier is on its final keg", "Witbier final keg", "witbier is on last keg")],
+          [("lastkeg", "witbier"), ("lastkeg", "Witbier"), ("lastkeg", "witbier")])
+
+    # the same repair through the fallback reader: it has a style command now, and a style never lands as a tagline
+    class _Resp:
+        def __init__(self, body): self._b = body
+        def read(self): return self._b
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    _real_open, _real_key = c.urllib.request.urlopen, c.ANTHROPIC_KEY
+    def _fake_open(req, timeout=None):
+        return _Resp(json.dumps({"content": [{"type": "text", "text": json.dumps({"commands": [
+            {"action": "style", "item": "Velvet Ninja", "style": "black lager"}]})}]}).encode())
+    try:
+        c.ANTHROPIC_KEY = "test"; c.urllib.request.urlopen = _fake_open
+        out = say16("hey can someone make velvet ninja say black lager for the style please", "16.14")
+    finally:
+        c.ANTHROPIC_KEY = _real_key; c.urllib.request.urlopen = _real_open
+    check("a style from the fallback reader is a style", (vn["style"], vn.get("note"), vn.get("wall")), ("Black Lager", "dark lager", "Black Lager · dark lager"))
+    check("and the thread says how it was read", "Read that as: Velvet Ninja style: black lager" in ((out or (None, None))[1] or ("", "", ""))[2], True)
+
 print("%d passed, %d failed" % (PASS[0], len(FAIL)))
 for f in FAIL:
     print("  FAIL " + f)

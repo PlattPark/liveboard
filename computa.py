@@ -16,6 +16,8 @@ UNDERSTANDS
   chela is back on                         restore it with all its data
   chela is on last keg                     half-barrel + LAST KEG sash
   boochcraft is now kiwi citrus            swap a flavor line
+  velvet ninja style: Schwarzbier          a beer's style ("update velvet ninja to Schwarzbier" too); "X is now on tap ..."
+                                           is news, and changes nothing
   86 fireside cider / fireside cider is back   one drink under an Also Pouring row: off the row / back in its place
   na kombucha is now On The Fence ...      the N/A kombucha on the draft line (phone menu, under N/A - not the wall)
   nutorious medal: US Open gold 2026       plaque on the tank + menu line (DIBC etc. = record only)
@@ -195,10 +197,10 @@ REMOVE_RE  = re.compile(r"(?:^|\b)(?:86|eighty[- ]?six)\b[:\s]*(?:the\s+)?(?P<it
 KICKED_RE  = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+(?:just\s+)?(?:is\s+|has\s+)?"
                         r"(?:kicked|blew|blown|tapped\s+out|ran\s+out|is\s+out|gone)\b[.!]?\s*$", re.I)
 BACK_RE    = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+(?:(?:is|are)\s+back(?:\s+on|\s+in\s+stock)?|back\s+on|back\s+in\s+stock|on\s+again|pouring\s+again|back[.!]?$)\b", re.I)
-NOLASTKEG_RE = re.compile(r"(?:^(?:remove|clear|take\s+off|drop)\s+(?:the\s+)?last\s*keg(?:\s+sash)?\s+(?:from|off|on)\s+(?:the\s+)?(?P<item>.{2,48}?)"
-                          r"|^(?:the\s+)?(?P<item2>.{2,48}?)\s+(?:is\s+)?(?:not|no\s+longer)\s+(?:on\s+)?(?:its\s+)?last\s*keg"
-                          r"|^(?:the\s+)?(?P<item3>.{2,48}?)\s+last\s*keg\s+(?:sash\s+)?off"
-                          r"|^(?:the\s+)?(?P<item4>.{2,48}?)\s+should\s*(?:n'?t|\s+not)\s+(?:say|be|show|read)\s+(?:on\s+)?last\s*keg)[.!]?\s*$", re.I)
+NOLASTKEG_RE = re.compile(r"(?:^(?:remove|clear|take\s+off|drop)\s+(?:the\s+)?(?:last|final)\s*keg(?:\s+sash)?\s+(?:from|off|on)\s+(?:the\s+)?(?P<item>.{2,48}?)"
+                          r"|^(?:the\s+)?(?P<item2>.{2,48}?)\s+(?:is\s+)?(?:not|no\s+longer)\s+(?:on\s+)?(?:its\s+)?(?:last|final)\s*keg"
+                          r"|^(?:the\s+)?(?P<item3>.{2,48}?)\s+(?:last|final)\s*keg\s+(?:sash\s+)?off"
+                          r"|^(?:the\s+)?(?P<item4>.{2,48}?)\s+should\s*(?:n'?t|\s+not)\s+(?:say|be|show|read)\s+(?:on\s+)?(?:last|final)\s*keg)[.!]?\s*$", re.I)
 PRICE10_RE = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+10\s*oz\s+(?:is\s+now|now|is|=|->|to)\s+\$\s*(?P<price>\d+(?:\.\d{1,2})?)[.!]?\s*$", re.I)
 # "Also Pouring" panel (ciders, kombucha, wine, cocktails) - lives in beers.json["also"]; seeded from this list the first time a command touches it
 ALSO_DEFAULT = [
@@ -233,6 +235,41 @@ def style_case(text):
         core = w.strip("()·,")
         out.append(w.upper() if core.lower() in KEEP else (w if w[:1].isupper() and w[1:].islower() else w.title()))
     return " ".join(out)
+
+def could_be_style(text):
+    """The shape of a style: a few words, not a question, not where a beer is or what it costs."""
+    t = (text or "").strip()
+    return bool(t and len(t) <= 40 and "?" not in t and len(re.findall(r"[^\W\d_]+", t)) <= 6
+                and not NOT_A_STYLE_RE.match(t) and not NOT_IN_A_STYLE_RE.search(t))
+
+
+def looks_like_style(text):
+    """'Schwarzbier', 'West Coast IPA', 'Vanilla Cream \u00b7 Nitro': yes. 'on tap on the good side', 'caught up': no."""
+    t = (text or "").strip()
+    return could_be_style(t) and bool((newbeer and newbeer.find_style(t)[0]) or STYLEISH_RE.search(t))
+
+
+def set_style(b, text):
+    """A beer's style - and its menu line too when that line leads with the old style ("Schwarzbier \u00b7 dark lager")."""
+    old, new = (b.get("style") or "").strip(), style_case(text)
+    b["style"] = new
+    line = b.get("wall") or ""
+    tail = line[len(old):] if old and line.lower().startswith(old.lower()) else None
+    if tail is not None and tail.lstrip()[:1] in ("\u00b7", ""):
+        b["wall"] = (new + tail) if tail.strip() else new
+    return new
+
+
+def set_wall_line(b, text):
+    """A wall line as typed -> the menu line ("wall"). Returns the part of it that is the tagline.
+    "Rice Lager \u00b7 crisp" is the whole line; "crisp & hoppy" is a tagline, and the menu line gets the style in front."""
+    style = (b.get("style") or "").strip()
+    if "\u00b7" in text or (style and text.lower().startswith(style.lower())):
+        b["wall"] = text
+        return (text[len(style):] if style and text.lower().startswith(style.lower()) else text.split("\u00b7", 1)[1]).strip(" \u00b7,-\u2014")
+    b["wall"] = ("%s \u00b7 %s" % (style, text)) if style else text
+    return text
+
 
 def also_list(data):
     lst = data.get("also")
@@ -383,11 +420,34 @@ NOTE_RE    = re.compile(r"^(?:the\s+)?(?P<item>.{2,40}?)\s+(?:menu\s+)?note\s*(?
 STATUS_RE  = re.compile(r"^(?:status|what'?s\s+(?:on|pouring)|tap\s+list|list)\b[?!.]*$", re.I)
 ASKED_RE   = re.compile(r"\b(?:accurate|up\s+to\s+date|correct|status|what'?s\s+(?:on|pouring|low|left))\b", re.I)
 LASTKEG_RE = re.compile(r"^(?:(?:put|mark|set|flag)\s+)?(?:the\s+)?(?P<item>.{2,48}?)\s+(?:is\s+)?(?:on\s+)?(?:its\s+)?"
-                        r"(?:last\s+keg|almost\s+out|running\s+low|is\s+low|nearly\s+out)\b", re.I)
+                        r"(?:(?:last|final)\s+keg|almost\s+out|running\s+low|is\s+low|nearly\s+out)\b", re.I)
 # "boochcraft is now kiwi citrus" - the "now" is required. Without it, every
 # tank update in #brew-x-bar ("tank 3 is fermenting") would read as a flavor change.
 FLAVOR_RE  = re.compile(r"^(?:the\s+)?(?P<item>.{2,32}?)\s+is\s+now\s+(?:a\s+)?(?P<flavor>.{2,40}?)"
                         r"(?:\s+(?:flavor|flavour))?[.!]?\s*$", re.I)
+# Dec 18 2026: one bullet of Jules's weekend update - "Velvet Ninja (Schwarzbier) is now on tap on the good side" - was
+# taken as a style change, and the TV read ON TAP ON THE GOOD SIDE under the beer. Where a beer is, or that it is
+# pouring, is news. NEWS_RE stops those lines before they are a command at all (for a row of Also Pouring too);
+# looks_like_style() is the second check, for beers only: "X is now Y" changes a style when Y reads like one.
+NEWS_RE    = re.compile(r"^(?:on\s+(?:tap|draft|draught)|on\s+the\s+\w+\s+side|pouring|available|tapped|flowing|kegged|canned"
+                        r"|in\s+the\s+(?:cooler|walk[\s-]?in|cellar|back|tank|brite|keg))\b", re.I)
+STYLEISH_RE = re.compile(r"\b(?:ales?|lagers?|ipas?|stouts?|porters?|pils(?:e?ner)?s?|sours?|nitro|cream|wheat|wit|rye|bitter|mild|esb"
+                         r"|\w*bier|\w*weizen|\w*bock|\w*wine|weisse|radler|shandy|mead|braggot|tripel|dubbel|quad|saison|gose"
+                         r"|lambic|gueuze|k[o\u00f6]lsch|helles|dunkel|m[a\u00e4]rzen|cider|seltzer|kombucha)\b", re.I)
+NOT_A_STYLE_RE = re.compile(r"^(?:on|in|at|up|off|out|over|down|by|for|from|with|to|here|there|now|not|no|also|still|just|so|very"
+                            r"|really|the|our|my|your|his|her|their|this|that|what|back|done|gone|ready|live|available|pouring"
+                            r"|tapped|flowing|moved|being|getting|going)\b", re.I)
+NOT_IN_A_STYLE_RE = re.compile(r"\$|\b(?:pric\w*|taps?|lines?|kegs?|tanks?|side|handles?|buttons?|menu|wall|board|tv|pitchers?"
+                               r"|crowlers?|growlers?|cans?|\d+\s*(?:oz|bbl))\b", re.I)
+# "velvet ninja style: Schwarzbier" / "change the style of velvet ninja to a schwarzbier" - said outright, taken as typed
+STYLE_RE   = re.compile(r"^(?:(?:update|change|set|switch|fix|correct|make)\s+)?(?:the\s+)?(?P<item>.{2,40}?)(?:'s|\u2019s)?\s+style\s*"
+                        r"(?:is|:|=|to|->|should\s+(?:be|say|read))\s*(?:now\s+)?(?:an?\s+)?(?P<style>.{2,40}?)[.!]?\s*$"
+                        r"|^(?:update|change|set|switch|fix|correct|make)\s+(?:the\s+)?style\s+(?:of|for|on)\s+(?:the\s+)?"
+                        r"(?P<item2>.{2,40}?)\s+(?:to|as|=|->)\s+(?:an?\s+)?(?P<style2>.{2,40}?)[.!]?\s*$", re.I)
+# "update Velvet Ninja to Schwarzbier" - what Jules typed to repair it, and it went in as the tagline. Only read as a
+# style when the words after "to" are one (newbeer's list); anything else goes on to the other readers as before.
+STYLE_TO_RE = re.compile(r"^(?:update|change|set|switch|fix|correct|make)\s+(?:the\s+)?(?P<item>.{2,40}?)\s+(?:to|as|into)\s+"
+                         r"(?:(?:be|say|read|show)\s+)?(?:an?\s+)?(?P<style>.{2,40}?)[.!]?\s*$", re.I)
 ADD_RE     = re.compile(r"\b(?:add|new|put|throw)\b\s+(?:on\s+|in\s+)?(?P<item>.{2,60}?)"
                         r"(?:\s+(?:to|on)\s+the\s+(?P<section>[\w \-]+?))?[.!]?\s*$", re.I)
 PICK_RE    = re.compile(r"^(?:brewer'?s'?\s+pick|staff\s+pick|pick\s+of\s+the\s+(?:day|week))\s*(?:is|=|:|-)?\s*(?:the\s+)?(?P<item>.{2,48}?)[.!]?\s*$", re.I)
@@ -582,7 +642,16 @@ def parse_line(line, woke):
                 # "back" carries its own line so a multi-line batch reads each beer's level from its line
                 item = re.sub(r"^(?:re[- ]?add|add|put|bring)\s+", "", m.group("item").strip(" .,-"), flags=re.I)   # "add kakou back on"
                 return act, item.strip(" .,-"), (line if act == "back" else None)
+        m = STYLE_RE.search(line)
+        if m and could_be_style(m.group("style") or m.group("style2")):
+            return "style", (m.group("item") or m.group("item2")).strip(" .,-"), (m.group("style") or m.group("style2")).strip(" .,-")
+        m = STYLE_TO_RE.search(line)
+        if (m and newbeer and newbeer.find_style(m.group("style"))[0] and looks_like_style(m.group("style"))
+                and not re.search(r"\b(?:wall|board|line|note|tag\s*line|menu|price|abv|sash|level|tank|keg|button)\b", m.group("item"), re.I)):
+            return "flavor", m.group("item").strip(" .,-"), m.group("style").strip(" .,-")
         m = FLAVOR_RE.search(line)
+        if m and NEWS_RE.match(m.group("flavor").strip()):
+            return None          # "X is now on tap on the good side": where a beer is, not what it is
         if m and not re.search(r"\b(back|kicked|out|low|fixed|broken)\b", m.group("flavor"), re.I):
             return "flavor", m.group("item").strip(" .,-"), m.group("flavor").strip(" .,-")
         m = ADD_RE.search(line)
@@ -918,6 +987,8 @@ LLM_SYSTEM = (
     '{"action":"price","item":NAME,"price":NUMBER}  {"action":"price10","item":NAME,"price":NUMBER}\n'
     '{"action":"abv","item":NAME,"abv":NUMBER}\n'
     '{"action":"wall","item":NAME,"text":SHORT_LINE}  {"action":"note","item":NAME,"text":LINE}\n'
+    '{"action":"style","item":NAME,"style":STYLE}  - what kind of beer it is ("update X to Schwarzbier", "X is a pilsner '
+    'not a lager"); a tagline or description is "wall", never "style", and a style is never "wall"\n'
     '{"action":"sash","item":NAME,"sash":"guest tap"|null}\n'
     '{"action":"adjunct","item":NAME,"what":"lactose, wheat"}\n'
     '{"action":"also_rm","item":NAME}  {"action":"also_add","item":NAME,"sub":TEXT,"price":"9"}\n'
@@ -968,6 +1039,7 @@ def llm_parse(text, data, woke):
             elif a in ("price", "price10") and item: out.append((a, item, float(c["price"])))
             elif a == "abv" and item: out.append(("abv", item, float(c["abv"])))
             elif a in ("wall", "note") and item and c.get("text"): out.append((a, item, str(c["text"]).strip()))
+            elif a == "style" and item and c.get("style"): out.append(("style", item, str(c["style"]).strip()))
             elif a == "sash" and item: out.append(("sash", item, c.get("sash") or None))
             elif a == "adjunct" and item: out.append(("adjunct", item, str(c.get("what") or "none")))
             elif a == "also_add" and item: out.append(("also_add", item, {"sub": str(c.get("sub") or ""), "price": (str(c["price"]) if c.get("price") else None)}))
@@ -1004,13 +1076,15 @@ def describe(cmds):
         elif a == "lastkeg": bits.append(item + " on last keg")
         elif a == "nolastkeg": bits.append(item + " not on last keg")
         elif a == "status": bits.append("status")
+        elif a == "style": bits.append("%s style: %s" % (item, extra))
         else: bits.append("%s %s" % (a.replace("_", " "), item))
     return " \u00b7 ".join(bits)
 
 
 DIDNT_CATCH = (":thinking_face: Didn't catch that. One command per line, like:\n"
                "`86 nadare` · `nadare is back on, 4bbl in a 10bbl` · `nadare is on last keg` · "
-               "`nadare is now $8` · `nadare wall line: Rice Lager · crisp` · `New beer: Name — Style, 5.2%, notes`")
+               "`nadare is now $8` · `nadare wall line: Rice Lager · crisp` · `nadare style: Rice Lager` · "
+               "`New beer: Name — Style, 5.2%, notes`")
 
 def unslack(text):
     """Slack sends & < > as &amp; &lt; &gt;. Dec 10 2026: 'crisp & hoppy' went into beers.json as 'crisp &amp; hoppy'
@@ -1260,13 +1334,7 @@ def handle_one(msg, data, queue, channel, action, item, extra):
             if action == "note":
                 b["note"] = extra
             else:
-                whole = "·" in extra or bool(style and extra.lower().startswith(style.lower()))
-                if whole:                    # "Rice Lager · crisp": the whole line as typed
-                    b["wall"] = extra
-                    tag = (extra[len(style):] if style and extra.lower().startswith(style.lower()) else extra.split("·", 1)[1]).strip(" ·,-—")
-                else:                        # "crisp & hoppy": a tagline, so the menu line gets the style in front
-                    b["wall"] = ("%s · %s" % (style, extra)) if style else extra
-                    tag = extra
+                tag = set_wall_line(b, extra)
                 if b.get("note") and tag:
                     b["note"] = tag
             change = "%s %s line" % (b["name"], action)
@@ -1309,12 +1377,32 @@ def handle_one(msg, data, queue, channel, action, item, extra):
             except Exception as e:
                 reply += "\n:warning: Couldn't read the register (%s)." % str(e)[:60]
 
+    elif action == "style":
+        b = match_beer(item, beers)
+        if b and could_be_style(extra):
+            set_style(b, extra)
+            change = "%s -> %s" % (b["name"], extra)
+            reply = ":arrows_counterclockwise: *%s* updated to _%s_." % (b["name"], b["style"])
+        elif b:
+            reply = ":grey_question: Left *%s* as it is - _%s_ doesn't read like a beer style." % (b["name"], extra)
+        else:
+            reply = ":grey_question: Couldn't find *%s* on the tap list." % item
+
     elif action == "flavor":
         b = match_beer(item, beers)
-        if b:
-            b["style"] = style_case(extra)
+        if b and not looks_like_style(extra):
+            # "Plattmosphere is now caught up" names a beer and is not a style. Said on its own (or to Computa) it gets
+            # the line that does set one; as one line of a longer post it was people talking, and gets nothing.
+            said = SENT_USING_RE.sub("", msg.get("text", ""))
+            if len([l for l in said.split("\n") if l.strip()]) > 1 and not mentioned(said):
+                return None
+            reply = ":grey_question: Left *%s* as it is - _%s_ doesn't read like a beer style. " % (b["name"], extra)
+            reply += (("If it is one, type _%s style: %s_." % (b["name"].lower(), extra)) if could_be_style(extra) else
+                      ("To change its style, type _%s style:_ and the style." % b["name"].lower()))
+        elif b:
+            set_style(b, extra)
             change = "%s -> %s" % (b["name"], extra)
-            reply = ":arrows_counterclockwise: *%s* updated to _%s_." % (b["name"], extra)
+            reply = ":arrows_counterclockwise: *%s* updated to _%s_." % (b["name"], b["style"])
         else:
             side = match_also(item, also_list(data))
             if side:
@@ -1502,6 +1590,14 @@ def handle_one(msg, data, queue, channel, action, item, extra):
             if beer.get("note"):     # whatever was price / tank talk is not a taste line
                 n = re.sub(r"\$\s*\d+(?:\.\d{1,2})?\s*(?:for\s+)?(?:a\s+)?\d+\s*(?:oz|ounce)\b|(?<![\w/.$])(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?|\.\d+)\s*bbls?\s*(?:(?:in|out\s+of|of)\s+(?:an?\s+|the\s+)?(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?|\.\d+)\s*bbls?)?(?:\s*tanks?\b)?|\b(?:16|10)\s*oz\s*\$\s*\d+(?:\.\d{1,2})?", "", beer["note"], flags=re.I)
                 n = re.sub(r"\s*[,;]\s*(?=[,;]|$)", "", n).strip(" ,;-\u2014")
+                # Dec 18 2026: "..., wall line: dark lager" on the end of a new-beer message went up as the tagline
+                # "wall line: dark lager". It is the same thing as the wall-line command, so it lands the same way:
+                # the tagline on the TV and "Style · tagline" on the menu. A plain "notes:" label just comes off.
+                _wl = re.search(r"(?:^|[,;]\s*)(?:the\s+)?(?:(?:wall|board)(?:\s+line)?|tag\s*line)\s*(?:is|:|=|says|reads)\s*(?P<text>\S.{0,60}?)[.!]?\s*$", n, re.I)
+                if _wl:
+                    n = set_wall_line(beer, _wl.group("text").strip(" ,;-\u2014"))
+                else:
+                    n = re.sub(r"^(?:(?:tasting|menu)\s+)?notes?\s*[:=]\s*", "", n, flags=re.I).strip(" ,;-\u2014")
                 if n: beer["note"] = n
                 else: beer.pop("note", None)
             _lvl = read_level(_t, beer) if re.search(r"\d\s*bbl", _t, re.I) else ""
