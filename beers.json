@@ -1,7 +1,7 @@
 {
  "_comment": "What's pouring at Platt Park. The board AND the menu both read this file - edit here, nothing else. 'note' is the menu tasting line; 'remainingOz' drives the tank fill. 'medals' = [{comp, level, year, show}]: show 'wall' = plaque on the tank + menu line (GABF / US Open / State Fair / World Beer Cup / Brewers Cup), 'menu' = menu line only, 'site' = record only (DIBC and other points-based comps - never the wall or the menu). Computa: 'nutorious medal: US Open gold 2026' / 'take the bronze off nutorious wall'.",
- "updated": "2026-12-18T05:51:47+00:00",
- "updatedBy": "kegs by the register: Verboten Stealth Haze 1094 oz",
+ "updated": "2026-12-18T19:07:00+00:00",
+ "updatedBy": "added Velvet Ninja",
  "beers": [
   {
    "id": "platty-lite",
@@ -246,6 +246,24 @@
    "levelAt": "2026-12-14T18:58:52.680Z",
    "tappedAt": 1796929767568,
    "wall": "Italian Pilsner · crisp & hoppy"
+  },
+  {
+   "id": "velvet-ninja",
+   "name": "Velvet Ninja",
+   "style": "Schwarzbier",
+   "abv": 4.8,
+   "price": 7.5,
+   "price10": 5.5,
+   "vessel": "tank10",
+   "vesselLabel": "10 BBL",
+   "remainingOz": 36108,
+   "tappedDaysAgo": 0,
+   "color": "#6e4a2a",
+   "colorTop": "#8a5f38",
+   "rating": 0,
+   "note": "wall line: dark lager",
+   "levelAt": "2026-12-18T19:07:00+00:00",
+   "tappedAt": 1797620820399
   }
  ],
  "recent": [
