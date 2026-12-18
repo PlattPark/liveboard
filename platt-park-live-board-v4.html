@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- built 2026-12-18T20:12Z from src @ f5d7315 - GENERATED FILE: edit src/, never this -->
+<!DOCTYPE html><!-- built 2026-12-18T20:23Z from src @ ac44c8c - GENERATED FILE: edit src/, never this -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1467,6 +1467,7 @@ function festOverride(s){
      style  (the .note line) one line if possible, shrink to a floor, then wrap.
      taste  at most two lines; shrink to a floor.
      price  the tag never wider than its card: shrink it, and if it still doesn't fit drop the ABV, then the "10oz" label.
+            Then every tag on the wall takes the smallest size any of them needed, so the row reads as one.
    Runs whenever the beer list redraws, on resize, and once fonts have loaded. window.__fitText() runs it on demand. */
 (function () {
   var floor = document.getElementById('floor');
@@ -1532,12 +1533,25 @@ function festOverride(s){
     if (price) fitTag(price, room);
   }
 
+  // Dec 18 2026, the first day with 13 taps (seven across): the long tags ("$7.50 · 10oz $5.50") were scaled down to
+  // their column and the short ones ("$8 · 10oz $6") stayed full size - three tags a size bigger than the other ten.
+  // One size for the whole wall: every tag takes the smallest scale any tag needed. Only ever smaller, from the bottom
+  // edge, so nothing moves.
+  function evenTags() {
+    var tags = [], min = 1;
+    floor.querySelectorAll('.unit .plate .price').forEach(function (p) { tags.push(p.querySelector('.tag') || p); });
+    tags.forEach(function (t) { var m = /scale\(([\d.]+)\)/.exec(t.style.transform || ''); if (m) min = Math.min(min, parseFloat(m[1])); });
+    if (!(min < 1)) return;
+    tags.forEach(function (t) { t.style.transform = 'scale(' + min.toFixed(3) + ')'; t.style.transformOrigin = 'center bottom'; });
+  }
+
   function fitAll() {
     if (busy) { queued = true; return; }
     busy = true;
     try {
       var dense = floor.classList.contains('dense');
       floor.querySelectorAll('.unit').forEach(function (u) { fitCard(u, dense); });
+      evenTags();
     } catch (e) { /* never let fitting break the board */ }
     busy = false;
     if (queued) { queued = false; requestAnimationFrame(fitAll); }
