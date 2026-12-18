@@ -1,7 +1,7 @@
 {
  "_comment": "What's pouring at Platt Park. The board AND the menu both read this file - edit here, nothing else. 'note' is the menu tasting line; 'remainingOz' drives the tank fill. 'medals' = [{comp, level, year, show}]: show 'wall' = plaque on the tank + menu line (GABF / US Open / State Fair / World Beer Cup / Brewers Cup), 'menu' = menu line only, 'site' = record only (DIBC and other points-based comps - never the wall or the menu). Computa: 'nutorious medal: US Open gold 2026' / 'take the bronze off nutorious wall'.",
- "updated": "2026-12-18T19:30:35+00:00",
- "updatedBy": "Velvet Ninja wall line",
+ "updated": "2026-12-18T19:35:00+00:00",
+ "updatedBy": "Velvet Ninja back to Schwarzbier; Verboten Stealth Haze and Kid Decibel last keg",
  "beers": [
   {
    "id": "platty-lite",
@@ -222,7 +222,7 @@
    "colorTop": "#efc76a",
    "rating": 0,
    "note": "El Dorado, Mosaic and Citra",
-   "sash": "guest tap",
+   "sash": "last keg",
    "guest": true,
    "tappedAt": 1794509988943,
    "levelAt": "2026-12-18T05:51:47+00:00",
@@ -250,7 +250,7 @@
   {
    "id": "velvet-ninja",
    "name": "Velvet Ninja",
-   "style": "On Tap On The Good Side",
+   "style": "Schwarzbier",
    "abv": 4.8,
    "price": 7.5,
    "price10": 5.5,
@@ -261,10 +261,10 @@
    "color": "#6e4a2a",
    "colorTop": "#8a5f38",
    "rating": 0,
-   "note": "Schwarzbier",
+   "note": "dark lager",
    "levelAt": "2026-12-18T19:07:00+00:00",
    "tappedAt": 1797620820399,
-   "wall": "On Tap On The Good Side · Schwarzbier"
+   "wall": "Schwarzbier · dark lager"
   },
   {
    "id": "kid-decibel",
@@ -283,7 +283,8 @@
    "note": "Collab w/ Goldspot",
    "levelAt": "2026-12-18T19:19:47+00:00",
    "tappedAt": 1797621587509,
-   "wall": "West Coast Lager · Collab w/ Goldspot"
+   "wall": "West Coast Lager · Collab w/ Goldspot",
+   "sash": "last keg"
   }
  ],
  "recent": [
