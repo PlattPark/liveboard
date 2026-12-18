@@ -62,7 +62,9 @@ function render(s){
   } else cv.classList.remove('on');
   const wxWord={default:'SUNNY',hot:'HOT',snow:'SNOW',rain:'RAIN',cold:'COLD'};
   if (s.weather){
-    $('wxIco').textContent=(s.weather.scene==='default'&&window.__wxWord&&window.__wx)?window.__wxWord(window.__wx.code):(wxWord[s.weather.scene]||'SUNNY'); $('wxDeg').textContent=s.weather.label;
+    // Dec 18 2026: with the live weather layer on and no answer from the weather service yet, the default scene said
+    // SUNNY with no temperature beside it - at any hour, in any weather. No answer, no word.
+    $('wxIco').textContent=(s.weather.scene==='default'&&window.__wxWord)?(window.__wx?window.__wxWord(window.__wx.code):(s.weather.label?'SUNNY':'')):(wxWord[s.weather.scene]||'SUNNY'); $('wxDeg').textContent=s.weather.label;
     const ev=s.context&&s.context.event, phase=s.context&&s.context.eventPhase;
     let cls='';
     if (s.weather.scene && s.weather.scene!=='default') cls='scene-'+s.weather.scene;

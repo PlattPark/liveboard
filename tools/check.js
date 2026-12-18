@@ -20,6 +20,8 @@ const compareTo = compareIdx >= 0 ? path.resolve(args[compareIdx + 1]) : null;
 const repo = path.resolve(__dirname, '..');
 const beers = JSON.parse(fs.readFileSync(path.join(repo, 'beers.json'), 'utf8'));
 const chrome = process.env.CHROME_PATH || '/usr/bin/google-chrome';
+// CHECK_ONLY="no band|card: 12" runs just the scenes whose names match (for working on one thing; unset = everything)
+const only = process.env.CHECK_ONLY ? new RegExp(process.env.CHECK_ONLY, 'i') : null;
 
 // moment (Denver local) -> what must be true
 const MOMENTS = [
@@ -41,6 +43,7 @@ async function open(browser, file, iso, freeze, opt) {
   await page.setRequestInterception(true);
   page.on('request', r => {
     const u = r.url();
+    if (u.includes('open-meteo') && opt.noWx) return r.abort();      // the weather service does not answer
     if (u.includes('open-meteo')) return r.respond({ status: 200, contentType: 'application/json',
       headers: { 'Access-Control-Allow-Origin': '*' },
       body: JSON.stringify({ current: { temperature_2m: opt.temp == null ? 64 : opt.temp, weather_code: opt.code == null ? 1 : opt.code }, daily: { sunset: [iso.slice(0, 10) + 'T19:03'] } }) });
@@ -75,6 +78,7 @@ async function open(browser, file, iso, freeze, opt) {
   const say = (ok, msg) => { console.log((ok ? '  ok   ' : '  FAIL ') + msg); if (!ok) failed++; };
 
   for (const m of MOMENTS) {
+    if (only && !only.test(m.name)) continue;
     const { page, errors } = await open(browser, target, m.at, false);
     const st = await page.evaluate(() => ({
       units: document.querySelectorAll('.unit').length,
@@ -145,6 +149,7 @@ async function open(browser, file, iso, freeze, opt) {
     { name: 'also pouring: N/A rows in the file', at: '2026-12-03T16:00:00-07:00', beers: alsoNA,   rows: wallRows.map(x => x.name) },
   ];
   for (const sc of SCENES) {
+    if (only && !only.test(sc.name)) continue;
     const { page, errors } = await open(browser, target, sc.at, true, sc);
     await new Promise(r => setTimeout(r, 1200));
     const L = await page.evaluate(() => {
@@ -230,6 +235,7 @@ async function open(browser, file, iso, freeze, opt) {
     const pool = [...(live.beers || []), ...(live.recent || []), ...fixtures].filter(b => b && b.name && b.price)
       .sort((a, b) => b.name.length - a.name.length);
     for (const wide of [false, true]) for (let n = 4; n <= 16; n++) {
+      if (only && !only.test(`sweep ${wide ? 'wide text ' : ''}${n} taps`)) continue;
       const data = JSON.parse(JSON.stringify(live)); data.beers = [];
       for (let i = 0; i < n; i++) { const b = JSON.parse(JSON.stringify(pool[i % pool.length])); b.id = String(b.id || 'b') + '-s' + i; data.beers.push(b); }
       const page = await browser.newPage(); await page.setViewport({ width: 1920, height: 1080 }); await page.setRequestInterception(true);
@@ -301,8 +307,12 @@ async function open(browser, file, iso, freeze, opt) {
       { name: 'card: none in the file',          at: '2026-12-03T16:00:00-07:00', beers: house,                    card: false, wire: false, head: /brewed in house/i },
       { name: 'card: three lines and a long foot', at: '2026-12-03T16:00:00-07:00', beers: plus(house, { card: longCard }), card: true, wire: false },
       { name: 'card: band day (trivia)',         at: '2026-12-01T19:30:00-07:00', beers: plus(house, { card }),    card: true,  wire: true },
+      // Dec 18 2026: the card was hung by the render the weather answer sets off. No answer, no card (and SUNNY in the header).
+      { name: 'card: 11 taps, the weather service is not answering', at: '2026-12-03T16:00:00-07:00', beers: plus(house, { card }),   card: true, wire: true, wide: false, cols: 6, noWx: true },
+      { name: 'card: 12 taps, the weather service is not answering', at: '2026-12-03T16:00:00-07:00', beers: plus(twelveH, { card }), card: true, wire: true, wide: true,  cols: 7, noWx: true },
     ];
     for (const cs of CASES) {
+      if (only && !only.test(cs.name)) continue;
       const { page, errors } = await open(browser, target, cs.at, true, cs);
       await new Promise(r => setTimeout(r, 900));
       const L = await page.evaluate(() => {
@@ -323,10 +333,12 @@ async function open(browser, file, iso, freeze, opt) {
                  clear: el ? rail.t - c.b : null, inFloor: el ? (c.l >= R(document.getElementById('floor')).l - 1 && c.r <= R(document.getElementById('floor')).r + 1) : null,
                  spill, small, lowest, rail: rail.t, wire: /gift cards/i.test((document.getElementById('railMsg') || {}).textContent || ''),
                  wide: el ? el.classList.contains('wide') : false, cols: getComputedStyle(floorEl).gridTemplateColumns.split(' ').length,
-                 offers, twoCells: el ? (c.r - c.l) > cellW * 1.2 : false, across6: floorEl.classList.contains('across6') };
+                 offers, twoCells: el ? (c.r - c.l) > cellW * 1.2 : false, across6: floorEl.classList.contains('across6'),
+                 wx: ((document.getElementById('wxDeg') || {}).textContent || '') + ((document.getElementById('wxIco') || {}).textContent || '') };
       });
       const n = cs.name;
-      say(errors.length === 0, `${n}: no page errors` + (errors.length ? ' -> ' + errors.slice(0, 2).join(' | ') : ''));
+      const errs = cs.noWx ? errors.filter(e => !/net::ERR_FAILED/.test(e)) : errors;      // the request this case refuses on purpose
+      say(errs.length === 0, `${n}: no page errors` + (errs.length ? ' -> ' + errs.slice(0, 2).join(' | ') : ''));
       say(!L.curtained, `${n}: the doors are open in this check`);
       say(L.card === cs.card, `${n}: card ${L.card ? 'drawn' : 'not drawn'} (expected ${cs.card ? 'drawn' : 'not drawn'})`);
       if (L.card) {
@@ -350,6 +362,7 @@ async function open(browser, file, iso, freeze, opt) {
       // 20px here, not the 24 of the scenes above: nine taps across five columns sits at 22 with or without a card
       say(L.lowest <= L.rail - 20, `${n}: every beer card still clears the rail (lowest ${Math.round(L.lowest)}, rail ${Math.round(L.rail)})`);
       say(L.wire === cs.wire, `${n}: ticker ${L.wire ? 'carries' : 'does not carry'} the card's line (expected ${cs.wire ? 'carries' : 'not'})`);
+      if (cs.noWx) say(L.wx.trim() === '', `${n}: the header claims no weather ("${L.wx.trim()}")`);
       if (cs.head) say(cs.head.test(L.head), `${n}: header line reads "${L.head}"`);
       await page.close();
     }

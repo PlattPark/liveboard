@@ -62,4 +62,9 @@
   }
   var _r=render;
   render=function(s){ var out=_r(s); try{ place(s); wire(); }catch(e){ console.warn('[card]',e); } return out; };
+  // Dec 18 2026: the card is hung by render(), and the last render of boot runs before this file has wrapped it. What
+  // hung the card was the render after that - the one the weather answer sets off a moment later. With no answer from
+  // the weather service when the page loaded there was no card and no ticker line until the next reload, or the next
+  // hourly try. Draw once here, so the card depends on nothing but its own dates.
+  try{ if(typeof payload==='function') render(payload()); }catch(e){ console.warn('[card]',e); }
 })();
