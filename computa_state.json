@@ -72,8 +72,8 @@
    },
    "Plattmosphere": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 3272.0,
-    "pints": 197.0
+    "oz": 3288.0,
+    "pints": 198.0
    },
    "Platt Park Porter": {
     "base": "2026-12-14T18:58:52.680Z",
@@ -92,16 +92,16 @@
    },
    "Velvet Ninja": {
     "base": "2026-12-18T19:07:00+00:00",
-    "oz": 266.0,
-    "pints": 16.0
+    "oz": 314.0,
+    "pints": 19.0
    },
    "Kid Decibel": {
     "base": "2026-12-19T21:09:35+00:00",
-    "oz": 16.0,
-    "pints": 1.0
+    "oz": 32.0,
+    "pints": 2.0
    }
   },
-  "orders_since": "2026-12-19T21:39:58+00:00",
+  "orders_since": "2026-12-19T22:10:15+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
