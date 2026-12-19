@@ -37,8 +37,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 1066.0,
-    "pints": 66.0
+    "oz": 1082.0,
+    "pints": 67.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
@@ -62,8 +62,8 @@
    },
    "Phaded": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 1376.0,
-    "pints": 78.0
+    "oz": 1440.0,
+    "pints": 82.0
    },
    "Half Acre Waybird": {
     "base": "2026-11-21T22:07:10+00:00",
@@ -72,23 +72,23 @@
    },
    "Plattmosphere": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 2760.0,
-    "pints": 165.0
+    "oz": 2776.0,
+    "pints": 166.0
    },
    "Platt Park Porter": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 624.0,
+    "oz": 634.0,
     "pints": 35.0
    },
    "Verboten Stealth Haze": {
-    "base": "2026-12-18T05:51:47+00:00",
-    "oz": 32.0,
-    "pints": 2.0
+    "base": "2026-12-19T02:52:05+00:00",
+    "oz": 0,
+    "pints": 0
    },
    "Belle Luci": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 1308.0,
-    "pints": 78.0
+    "oz": 1340.0,
+    "pints": 80.0
    },
    "Velvet Ninja": {
     "base": "2026-12-18T19:07:00+00:00",
@@ -96,12 +96,12 @@
     "pints": 8.0
    },
    "Kid Decibel": {
-    "base": "2026-12-18T23:25:44+00:00",
-    "oz": 32.0,
-    "pints": 2.0
+    "base": "2026-12-19T02:52:05+00:00",
+    "oz": 0,
+    "pints": 0
    }
   },
-  "orders_since": "2026-12-19T02:34:40+00:00",
+  "orders_since": "2026-12-19T02:52:05+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
