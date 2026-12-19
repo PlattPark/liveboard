@@ -52,7 +52,7 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-12-14T19:15:39.028Z",
-    "oz": 2652.0,
+    "oz": 2666.0,
     "pints": 156.0
    },
    "Nadare": {
@@ -101,7 +101,7 @@
     "pints": 1.0
    }
   },
-  "orders_since": "2026-12-19T06:40:19+00:00",
+  "orders_since": "2026-12-19T07:10:45+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
