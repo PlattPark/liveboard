@@ -213,5 +213,17 @@
   "section": null,
   "text": "<@U08T34X7G> Might need backend help updating tagline/wall line. It read the note about volume as a text add and hasn't updated with last command",
   "logged": "2026-12-10 20:00"
+ },
+ {
+  "ts": "1797658324.350869",
+  "action": "restore_unknown",
+  "item": "Nevermind I pressed some buttons",
+  "text": "Nevermind I pressed some buttons and got it back on"
+ },
+ {
+  "ts": "1797658324.350869",
+  "action": "restore_unknown",
+  "item": "got it",
+  "text": "Nevermind I pressed some buttons and got it back on"
  }
 ]
