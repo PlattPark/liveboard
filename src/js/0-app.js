@@ -71,7 +71,10 @@ function render(s){
     if (ev&&ev.title==='Industry night' && phase==='run') cls='scene-industry';
     if (ev&&ev.fest && phase==='run') cls+=' scene-fest';
     document.body.className=cls;
-    if(cls.includes('scene-industry')) $('wxIco').textContent='NIGHT';
+    // NIGHT was the look of the simulated industry-night scene. On the live wall Industry Night runs all day Monday,
+    // so every redraw wrote NIGHT beside the temperature until the 5-second tick put the weather back - and with no
+    // answer from the weather service it stayed (Dec 21 2026, a Monday, 11:39am). Only the simulation says it now.
+    if(cls.includes('scene-industry') && !window.__wxWord) $('wxIco').textContent='NIGHT';
     snow(s.weather.scene==='snow');
   }
   const hh=s.context&&s.context.happyHour;

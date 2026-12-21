@@ -28,6 +28,7 @@ const MOMENTS = [
   { at: '2026-09-19T09:00:00-06:00', name: 'sat 9am',    curtain: true,  night: true,  text: /doors/i },   // night runs until the 10:30 open
   { at: '2026-09-19T10:45:00-06:00', name: 'sat 10:45',  curtain: false, night: false },
   { at: '2026-09-19T14:00:00-06:00', name: 'sat 2pm',    curtain: false, night: false },
+  { at: '2026-09-21T14:00:00-06:00', name: 'mon 2pm (industry night)', curtain: false, night: false },
   { at: '2026-09-19T21:30:00-06:00', name: 'sat 9:30pm', curtain: false, night: true },
   { at: '2026-09-19T23:30:00-06:00', name: 'sat 11:30pm (late night)', curtain: false, night: true },
   { at: '2026-09-22T23:30:00-06:00', name: 'tue 11:30pm (goodnight)',  curtain: true,  night: true },
@@ -86,6 +87,7 @@ async function open(browser, file, iso, freeze, opt) {
       night: document.body.classList.contains('night'),
       curtainText: (document.querySelector('.curtain, #curtain') || {}).innerText || '',
       temp: (document.querySelector('#wxDeg') || {}).innerText || '',
+      word: (document.querySelector('#wxIco') || {}).innerText || '',
     }));
     say(errors.length === 0, `${m.name}: no page errors` + (errors.length ? ' -> ' + errors.slice(0, 2).join(' | ') : ''));
     say(st.units === beers.beers.length, `${m.name}: ${st.units} tanks for ${beers.beers.length} beers`);
@@ -93,6 +95,8 @@ async function open(browser, file, iso, freeze, opt) {
     say(st.night === m.night, `${m.name}: night ${st.night} (expected ${m.night})`);
     if (m.text) say(m.text.test(st.curtainText), `${m.name}: curtain says "${st.curtainText.replace(/\s+/g, ' ').slice(0, 40)}"`);
     if (!m.curtain) say(/°/.test(st.temp), `${m.name}: weather in the header ("${st.temp}")`);
+    // Dec 21 2026: on Mondays the word beside the temperature read NIGHT after every redraw, at any hour
+    if (!m.curtain) say(st.word.trim() !== '' && !/^night$/i.test(st.word.trim()), `${m.name}: the word beside it is the weather ("${st.word.trim()}")`);
     await page.close();
   }
 
@@ -310,6 +314,7 @@ async function open(browser, file, iso, freeze, opt) {
       // Dec 18 2026: the card was hung by the render the weather answer sets off. No answer, no card (and SUNNY in the header).
       { name: 'card: 11 taps, the weather service is not answering', at: '2026-12-03T16:00:00-07:00', beers: plus(house, { card }),   card: true, wire: true, wide: false, cols: 6, noWx: true },
       { name: 'card: 12 taps, the weather service is not answering', at: '2026-12-03T16:00:00-07:00', beers: plus(twelveH, { card }), card: true, wire: true, wide: true,  cols: 7, noWx: true },
+      { name: 'card: a Monday, the weather service is not answering', at: '2026-12-07T16:00:00-07:00', beers: plus(house, { card }),   card: true, wire: true, noWx: true },
     ];
     for (const cs of CASES) {
       if (only && !only.test(cs.name)) continue;
