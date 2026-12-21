@@ -225,5 +225,12 @@
   "action": "restore_unknown",
   "item": "got it",
   "text": "Nevermind I pressed some buttons and got it back on"
+ },
+ {
+  "ts": "1797877289.923589",
+  "action": "flavor_offlist",
+  "item": "price of pumpkin",
+  "flavor": "$5 for pint and $3 for 10oz",
+  "text": "<@U0C2GMAT8CD> the price of pumpkin Is now $5 for pint and $3 for 10oz"
  }
 ]
