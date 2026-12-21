@@ -37,13 +37,13 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 1844.0,
-    "pints": 114.0
+    "oz": 1860.0,
+    "pints": 115.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 1040.0,
-    "pints": 61.0
+    "oz": 1056.0,
+    "pints": 62.0
    },
    "Witbier": {
     "base": "2026-11-30T20:01:02.530Z",
@@ -97,11 +97,11 @@
    },
    "Kid Decibel": {
     "base": "2026-12-21T00:41:59+00:00",
-    "oz": 16.0,
-    "pints": 1.0
+    "oz": 32.0,
+    "pints": 2.0
    }
   },
-  "orders_since": "2026-12-21T03:44:33+00:00",
+  "orders_since": "2026-12-21T04:26:30+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
