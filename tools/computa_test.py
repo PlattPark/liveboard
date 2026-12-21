@@ -724,6 +724,104 @@ if vn:
     check("a style from the fallback reader is a style", (vn["style"], vn.get("note"), vn.get("wall")), ("Black Lager", "dark lager", "Black Lager · dark lager"))
     check("and the thread says how it was read", "Read that as: Velvet Ninja style: black lager" in ((out or (None, None))[1] or ("", "", ""))[2], True)
 
+# ---- 17. Paige's pumpkin prices (Dec 21 2026), and a bartender talking after a power cut (Dec 18) -------------------------
+# Paige set the register to $5 and $3 at 11:04, then told Computa three ways in three minutes. None was understood: the
+# first and third were answered with how to change a beer's STYLE, the second with "price of pumpkin isn't on the tap
+# list" and a DM to Colby. The wall said $8 and $6 for twenty minutes while the register rang $5 and $3.
+# Three nights earlier the power went out; Melissa wrote that she had the TV back on, "...and got it back on" was read
+# as two beers coming back, she got twenty lines in reply and Colby got two DMs at 10:32pm.
+d17 = {"beers": wall(), "recent": []}
+gp = next(b for b in d17["beers"] if b["name"] == "Grandma's Pumpkin Pie")
+_sent17 = []
+def say17(text, ts, channel="C0B3E5GF6UR"):
+    real = c.slack
+    c.slack = lambda *a, **k: (_sent17.append((a, k)), {"ok": True})[1]
+    try:
+        return c.handle({"ts": ts, "text": text, "user": "U0AQ7KXRKUN"}, d17, [], channel)
+    finally:
+        c.slack = real
+def said17(out):
+    return ((out or (None, None))[1] or ("", "", ""))[2]
+def dms17():
+    return [k for a, k in _sent17 if k.get("channel") == c.COLBY]
+def pumpkin(pint=8.0, ten=6.0):
+    gp["price"], gp["price10"] = pint, ten
+    del _sent17[:]; c._nudged.clear()
+
+PAIGE17 = ["<@U0C2GMAT8CD> grandmas pumpkin pie is now $5 and $3 for 10oz ",
+           "<@U0C2GMAT8CD> the price of pumpkin Is now $5 for pint and $3 for 10oz",
+           "<@U0C2GMAT8CD> Grandmas Pumpkin Pie price is now $5 for pint and $3 for 10oz"]
+for i, text in enumerate(PAIGE17):
+    pumpkin()
+    out = say17(text, "17.%d" % i)
+    check("Paige's message %d, as typed: both prices land" % (i + 1), (gp["price"], gp["price10"]), (5.0, 3.0))
+    r = said17(out)
+    check("message %d: one line back with both prices and what they were, nothing about styles, no DM to Colby" % (i + 1),
+          (bool(out and out[0]), "$5.00" in r and "$3.00" in r and "$8.00" in r and "$6.00" in r, "style" in r.lower(), "\n" in r.strip(), len(dms17())),
+          (True, True, False, False, 0))
+for text, want in (("pumpkin is now $5 a pint and $3 for a 10oz", (5.0, 3.0)),
+                   ("grandma's pumpkin pie $5 pint, $3 10oz", (5.0, 3.0)),
+                   ("grandmas pumpkin pie 10oz $3 and pint $5", (5.0, 3.0)),
+                   ("pumpkin pints are now $5 and 10oz are $3", (5.0, 3.0)),
+                   ("grandmas pumpkin pie is now $5 and $3", (5.0, 3.0)),
+                   ("Grandma's Pumpkin Pie is now $5.50 for 16oz and $4.25 for 10 oz.", (5.5, 4.25)),
+                   ("the price of pumpkin is now $5", (5.0, 6.0)),
+                   ("pumpkin is now $5 for a pint", (5.0, 6.0)),
+                   ("pumpkin is now $3 for 10oz", (8.0, 3.0)),
+                   ("grandmas pumpkin pie is now $7", (7.0, 6.0)),
+                   ("grandmas pumpkin pie 10oz is now $5", (8.0, 5.0))):
+    pumpkin()
+    out = say17(text, "17.2")
+    check("'%s'" % text, (gp["price"], gp["price10"], bool(out and out[0])), want + (True,))
+for text in ("pumpkin is now $3 and $5 for 10oz",                       # a 10oz that costs more than the pint
+             "grandmas pumpkin pie is now $5, $4 and $3",               # three prices: which is which?
+             "New Grandma's Pumpkin Pie price for 1/6 is $90 and $60",  # kegs, not pours
+             "grandmas pumpkin pie crowlers are now $12 and $8",
+             "grandmas pumpkin pie is now $50 and $30 for 10oz"):
+    pumpkin()
+    out = say17(text, "17.3")
+    r = said17(out)
+    check("no change, and an answer about prices, for '%s'" % text,
+          (gp["price"], gp["price10"], bool(out and out[0]), bool(r), "style" in r.lower()), (8.0, 6.0, False, True, False))
+pumpkin()
+for text in ("pitchers are $13 and $15", "sold two pumpkin crowlers for $12 and $8", "that table tabbed out at $86", "a great lager for $6",
+             "happy hour is now $1 off pints", "tips were $140 and $95 tonight", "I owe you $5"):
+    out = say17(text, "17.4")
+    check("people talking about money, not a price for the wall: '%s'" % text, (gp["price"], gp["price10"], quiet(out), len(dms17())), (8.0, 6.0, True, 0))
+out = say17("Can you change pumpkin to $5 and $3 please", "17.5")
+check("asked politely", (gp["price"], gp["price10"]), (5.0, 3.0))
+pumpkin()
+out = say17("wine is now $9\u201311", "17.6")
+check("a price range for a row of Also Pouring is answered with how to set one, and is never written in as its flavor",
+      ("also pouring" in said17(out).lower(), bool(out and out[0])), (True, False))
+check("the readings that already worked are read the same",
+      [c.parse(t) for t in ("nadare is now $8", "nadare 10oz is now $6", "Witbier is now $7.50 a pint", "platty lite = $6.50")],
+      [("price", "nadare", 8.0), ("price10", "nadare", 6.0), ("price", "Witbier", 7.5), ("price", "platty lite", 6.5)])
+check("a new beer with its two prices is still a new beer",
+      (c.parse("New beer: Kid Decibel - West Coast Lager, 5.6%, 0.33bbl in a 1/2bbl, $7.50 for 16oz, $5.50 for 10oz") or ("",))[0], "newbeer")
+check("and a row of Also Pouring with a price is still that",
+      [(c.parse(t) or ("",))[0] for t in ("add hot cocktails to also pouring $11\u201312", "hot cocktails to also pouring $10\u201312")], ["also_add", "also_add"])
+
+# the power cut
+pumpkin()
+before17 = json.dumps(d17, sort_keys=True)
+out = say17("Power went out and came back on but I cant figure out how to turn the beer screen back on", "17.20", "C0AQ68G7DRB")
+check("'the power came back on but ...' is talk", (json.dumps(d17, sort_keys=True) == before17, quiet(out), len(dms17())), (True, True, 0))
+out = say17("Nevermind I pressed some buttons and got it back on", "17.21", "C0AQ68G7DRB")
+check("'...and got it back on' is talk too: nothing changes, nothing is said, nobody is DM'd",
+      (json.dumps(d17, sort_keys=True) == before17, quiet(out), len(dms17())), (True, True, 0))
+for text in ("finally got the heat back on", "I think we have wifi back on", "ok it's back on", "the music is back on!"):
+    del _sent17[:]; c._nudged.clear()
+    out = say17(text, "17.22", "C0AQ68G7DRB")
+    check("'%s': talk" % text, (json.dumps(d17, sort_keys=True) == before17, quiet(out), len(dms17())), (True, True, 0))
+del _sent17[:]; c._nudged.clear()
+out = say17("chela morena is back on", "17.23")
+check("a beer name it does not know still gets help, and Colby still hears about it",
+      ("isn't on the recently-off list" in said17(out), len(dms17())), (True, 1))
+del _sent17[:]; c._nudged.clear()
+out = say17("<@U0C2GMAT8CD> got it back on", "17.24")
+check("and anything said to Computa by name is answered", bool(said17(out)), True)
+
 print("%d passed, %d failed" % (PASS[0], len(FAIL)))
 for f in FAIL:
     print("  FAIL " + f)

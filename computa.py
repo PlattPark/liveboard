@@ -18,6 +18,8 @@ UNDERSTANDS
   boochcraft is now kiwi citrus            swap a flavor line
   velvet ninja style: Schwarzbier          a beer's style ("update velvet ninja to Schwarzbier" too); "X is now on tap ..."
                                            is news, and changes nothing
+  pumpkin is now $5 and $3 for 10oz        both prices in one line, labels before or after ("the price of pumpkin is now
+                                           $5 for pint and $3 for 10oz"); one price works too ("pumpkin is now $5")
   86 fireside cider / fireside cider is back   one drink under an Also Pouring row: off the row / back in its place
   na kombucha is now On The Fence ...      the N/A kombucha on the draft line (phone menu, under N/A - not the wall)
   nutorious medal: US Open gold 2026       plaque on the tank + menu line (DIBC etc. = record only)
@@ -408,6 +410,79 @@ GUEST_RE    = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+(?:is\s+(?:a\s+|our\
 ADJUNCT_RE = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+(?:contains|has|allergens?\s*[:=])\s*(?P<what>(?:lactose|wheat|gluten|nuts?|peanuts?|tree\s+nuts?|dairy|honey|coconut|none|nothing)(?:\s*(?:,|and|&|·)\s*(?:lactose|wheat|gluten|nuts?|peanuts?|tree\s+nuts?|dairy|honey|coconut))*)[.!]?\s*$", re.I)
 PRICE_RE   = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+(?:is\s+now|now|is|=|->|to)\s+\$\s*(?P<price>\d+(?:\.\d{1,2})?)(?:\s*(?:a\s+)?(?:pint|pints))?[.!]?\s*$", re.I)
 ABV_RE     = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+(?:is\s+(?:now\s+)?|abv\s*(?:is|=|:)?\s*)(?P<abv>\d{1,2}(?:\.\d)?)\s*%(?:\s*abv)?[.!]?\s*$", re.I)
+
+# Dec 21 2026: Paige set Grandma's Pumpkin Pie to $5 and $3 at the register, then told Computa three ways in three
+# minutes, and none was understood:
+#   "grandmas pumpkin pie is now $5 and $3 for 10oz"                  -> answered with how to change a beer's style
+#   "the price of pumpkin Is now $5 for pint and $3 for 10oz"         -> "price of pumpkin isn't on the tap list", DM to Colby
+#   "Grandmas Pumpkin Pie price is now $5 for pint and $3 for 10oz"   -> the style answer again
+# PRICE_RE and PRICE10_RE each read one price said one way. read_prices() reads a line that carries a pint price, a
+# 10oz price or both, with the labels before the numbers or after them, and price_item() takes "the price of" and
+# "price" off the name so "price of pumpkin" is the pumpkin.
+MONEY_RE = re.compile(r"\$\s*(\d{1,3}(?:\.\d{1,2})?)")
+_TEN_W   = r"(?:10\s*-?\s*(?:oz|ounces?)\b\.?|ten\s*-?\s*(?:oz|ounces?)\b)"
+_PINT_W  = r"(?:pints?\b|16\s*-?\s*(?:oz|ounces?)\b\.?)"
+_IS_W    = r"(?:(?:is|are)\s+now|is|are|now|=|:|->|to|at|for)"
+# what may stand between two prices, or after the last one: labels and joining words, nothing else
+PRICE_FILL_RE = re.compile(r"^(?:\s|,|;|/|&|\u00b7|\.|!|-|\band\b|\bfor\b|\ba\b|\ban\b|\bthe\b|\bper\b|\beach\b|\bpours?\b|\bprices?\b"
+                           r"|\bis\b|\bare\b|\bnow\b|\bto\b|\bat\b|=|:|->|\bplease\b|\bpls\b|\bthanks?\b|\bthank\s+you\b|\bthx\b"
+                           r"|%s|%s)*$" % (_TEN_W, _PINT_W), re.I)
+# the words that say a price is being set: "is now", "are", "to", "=" ... ("for $6" and "at $86" are people talking)
+_SET_W   = r"(?:(?:is|are)\s+now|is|are|now|=|:|->|to)(?:\s+at)?"
+
+
+def price_item(text):
+    """'the price of pumpkin' / 'Grandmas Pumpkin Pie price' / 'set the pumpkin' -> the beer the price is for."""
+    t = (text or "").strip(" .,-:")
+    t = re.sub(r"^(?:(?:please|can\s+you|could\s+you)\s+)?(?:(?:set|change|update|make|put|mark|drop|lower|raise|bump|move)\s+)?"
+               r"(?:the\s+)?(?:new\s+)?(?:(?:price|prices|pricing|cost)\s+(?:of|for|on)\s+)?(?:(?:a|an|the|our)\s+)?", "", t, flags=re.I)
+    t = re.sub(r"(?:'s|\u2019s)?\s+(?:price|prices|pricing|cost|costs)\s*$", "", t, flags=re.I)
+    return t.strip(" .,-:")
+
+
+def read_prices(line):
+    """('grandmas pumpkin pie', 5.0, 3.0) for a line that sets a pint price, a 10oz price, or both; the one that was not
+    given is None. None = not such a line, or not one that can be read with confidence (then nothing is changed)."""
+    if newbeer and newbeer.NEW_RE.search(line):
+        return None                                    # a new beer comes with its prices; that line is not ours
+    amts = list(MONEY_RE.finditer(line))
+    if not 1 <= len(amts) <= 2:
+        return None
+    head, tail = line[:amts[0].start()], line[amts[-1].end():]
+    mid = line[amts[0].end():amts[1].start()] if len(amts) == 2 else ""
+    if not PRICE_FILL_RE.match(mid) or not PRICE_FILL_RE.match(tail):
+        return None
+    # the labels sit before the numbers ("10oz $3 and pint $5") or after them ("$5 a pint and $3 for 10oz")
+    before = re.compile(r"(%s|%s)\s*(?:pours?|prices?)?\s*%s?\s*$" % (_TEN_W, _PINT_W, _IS_W), re.I)
+    after = re.compile(r"\s*(?:(?:/|per|for|a|an|the|each)\s*)*(%s|%s)" % (_TEN_W, _PINT_W), re.I)
+    lead = before.search(head)
+    labels = []
+    for k, m in enumerate(amts):
+        w = (before.search(line[(amts[k - 1].end() if k else 0):m.start()]) if lead else
+             after.match(line[m.end():(amts[k + 1].start() if k + 1 < len(amts) else len(line))]))
+        labels.append(None if not w else ("ten" if re.match(_TEN_W, w.group(1), re.I) else "pint"))
+    name = head[:lead.start()] if lead else head
+    said_is = re.search(r"(?:^|\s)%s\s*$" % _SET_W, name, re.I)
+    name = price_item(re.sub(r"(?:(?:^|\s+)%s)+\s*$" % _IS_W, "", name.strip(), flags=re.I))
+    if not 2 <= len(name) <= 48:
+        return None
+    vals = [float(m.group(1)) for m in amts]
+    if len(vals) == 1:
+        if not (said_is or lead or labels[0]):
+            return None                                # "... $5" with nothing that says it is a price being set
+        return (name, None, vals[0]) if labels[0] == "ten" else (name, vals[0], None)
+    if not (said_is or lead or all(labels)):
+        return None
+    a, b = labels
+    if a == b and a is not None:
+        return None                                    # two pint prices, or two 10oz prices: not ours to guess
+    if a == "ten" or b == "pint":
+        return name, vals[1], vals[0]
+    if b == "ten" or a == "pint":
+        return name, vals[0], vals[1]
+    if vals[0] == vals[1]:
+        return None
+    return name, max(vals), min(vals)                  # "$5 and $3": the 10oz is the smaller one
 FRESHKEG_RE= re.compile(r"^(?:a\s+)?(?:fresh|new)\s+keg\s+(?:of\s+)?(?:the\s+)?(?P<item>.{2,48}?)(?:\s+(?:is\s+)?(?:on|tapped|up|pouring))?[.!]?\s*$", re.I)
 # hours: "late night tonight" / "open til midnight on 11/25" / "closed tomorrow" / "closed on 2026-12-25" / "normal hours tonight"
 WHEN = r"(?P<when>tonight|today|tomorrow|(?:on\s+)?(?:\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}(?:/\d{2,4})?))"
@@ -587,7 +662,7 @@ def parse_line(line, woke):
             return "pick", m.group("item").strip(" .,-"), None
         m = PRICE10_RE.search(line)
         if m:
-            return "price10", m.group("item").strip(" .,-"), float(m.group("price"))
+            return "price10", price_item(m.group("item")), float(m.group("price"))
         m = GUEST_RE.search(line)
         if m:
             st = (m.group("state") or "").lower(); sash = (m.group("sash") or "").strip()
@@ -626,7 +701,10 @@ def parse_line(line, woke):
             return "adjunct", m.group("item").strip(" .,-"), m.group("what").strip(" .,-")
         m = PRICE_RE.search(line)
         if m:
-            return "price", m.group("item").strip(" .,-"), float(m.group("price"))
+            return "price", price_item(m.group("item")), float(m.group("price"))
+        got = read_prices(line)
+        if got:
+            return "prices", got[0], (got[1], got[2])
         m = ABV_RE.search(line)
         if m:
             return "abv", m.group("item").strip(" .,-"), float(m.group("abv"))
@@ -652,6 +730,8 @@ def parse_line(line, woke):
         m = FLAVOR_RE.search(line)
         if m and NEWS_RE.match(m.group("flavor").strip()):
             return None          # "X is now on tap on the good side": where a beer is, not what it is
+        if m and "$" in m.group("flavor"):
+            return "price_ask", price_item(m.group("item")), None      # money that read_prices() could not place: never a style
         if m and not re.search(r"\b(back|kicked|out|low|fixed|broken)\b", m.group("flavor"), re.I):
             return "flavor", m.group("item").strip(" .,-"), m.group("flavor").strip(" .,-")
         m = ADD_RE.search(line)
@@ -845,6 +925,24 @@ def match_beers(item, pool):
     return fuzzy
 
 SPLIT_RE = re.compile(r"\s*(?:,|&|\+|\band\b)\s*", re.I)
+
+TALK_WORDS = frozenset((
+    "i i'm im i've ive we we're you they he she it it's its that this these those there here my our your me us them "
+    "got get gets getting have has had was were am is are be been did do does done can cant can't cannot could would should "
+    "will wont won't didnt didn't dont don't not never nevermind mind just so then when if but or because finally think "
+    "thought guess figure figured turn turned press pressed push pushed plug plugged fix fixed some any all everything "
+    "something anything nothing ok okay yes no yep nope thanks thank please sorry hey hi lol "
+    # what goes off and comes back on in a taproom that is not a beer
+    "power screen tv tvs lights music heat heater wifi internet register registers printer ipad ipads pos ac fridge "
+    "freezer dishwasher glycol chiller compressor phone phones speakers stereo").split())
+
+
+def reads_like_talk(item):
+    """'Nevermind I pressed some buttons', 'got it', 'the heat': what people say to each other, not the name of a beer.
+    Only asked about a name that matched nothing on the wall, the recently-off list or the Also Pouring panel."""
+    words = re.findall(r"[a-z']+", (item or "").lower())
+    return not words or len(words) > 5 or any(w in TALK_WORDS for w in words)
+
 
 def split_items(item):
     """'witbier and nadare' -> ['witbier', 'nadare']; single names pass through."""
@@ -1083,7 +1181,7 @@ def describe(cmds):
 
 DIDNT_CATCH = (":thinking_face: Didn't catch that. One command per line, like:\n"
                "`86 nadare` · `nadare is back on, 4bbl in a 10bbl` · `nadare is on last keg` · "
-               "`nadare is now $8` · `nadare wall line: Rice Lager · crisp` · `nadare style: Rice Lager` · "
+               "`nadare is now $8 and $6 for 10oz` · `nadare wall line: Rice Lager · crisp` · `nadare style: Rice Lager` · "
                "`New beer: Name — Style, 5.2%, notes`")
 
 def unslack(text):
@@ -1222,6 +1320,10 @@ def handle_one(msg, data, queue, channel, action, item, extra):
             side = match_also(item, also_list(data))         # "na kombucha is back": a line, not a beer with a record to restore
             reply = ":grey_question: Tell me what's on and the phone menu follows: _\"%s is now <maker and flavor>\"_." % side["name"].lower()
         else:
+            if reads_like_talk(item) and not mentioned(msg.get("text", "")):
+                # Dec 18 2026, after a power cut: "Nevermind I pressed some buttons and got it back on" was read as two
+                # beers coming back. The bartender got twenty lines about the recently-off list and Colby two DMs.
+                return None
             ok, sq_reply, _ = square_move(item, back=True)
             if sq_reply:
                 reply = sq_reply
@@ -1533,6 +1635,50 @@ def handle_one(msg, data, queue, channel, action, item, extra):
 
     elif action == "price10" and (extra > 15 or re.search(r"1/6|1/2|sixtel|\bkegs?\b|crowler|growler|pitcher", item, re.I)):
         reply = ":raised_hand: $%.2f is more than a 10oz pour costs - I didn't change it. Say _\"<beer> 10oz is now $X\"_." % extra
+
+    elif action == "prices":
+        # read_prices(): a pint price, a 10oz price, or both, said any of the ways people say them
+        pint, ten = extra
+        b = match_beer(item, beers)
+        if not b and not mentioned(msg.get("text", "")):
+            return None                       # "pitchers are $13 and $15": money, but not a beer on the wall - people talking
+        nm = b["name"] if b else "<beer>"
+        if ((pint or 0) > 20 or (ten or 0) > 15
+                or re.search(r"1/6|1/2|1/4|sixtel|half\s*bbl|half\s*barrel|\bkegs?\b|crowler|growler|pitcher|4\s*-?\s*p(?:ac)?k|case|wholesale",
+                             item + " " + msg.get("text", ""), re.I)):
+            reply = (":raised_hand: That reads like a keg / to-go / wholesale price, not a pint, so I didn't change the wall. "
+                     "For a pint: _\"%s is now $X\"_ \u00b7 10oz: _\"%s 10oz is now $X\"_" % (nm, nm))
+        elif not b:
+            reply = ":grey_question: Couldn't find *%s* on the tap list." % item
+        elif pint is not None and ten is not None and ten >= pint:
+            reply = (":raised_hand: A 10oz at $%.2f beside a pint at $%.2f doesn't add up, so I left *%s* alone. "
+                     "Say it like _\"%s is now $X and $Y for 10oz\"_." % (ten, pint, b["name"], b["name"]))
+        elif pint is not None and ten is not None:
+            was = "$%.2f and %s" % (float(b.get("price") or 0), ("$%.2f" % float(b["price10"])) if b.get("price10") else "no 10oz price")
+            b["price"], b["price10"] = pint, ten
+            change = "%s $%.2f; %s 10oz $%.2f" % (b["name"], pint, b["name"], ten)
+            reply = ":moneybag: *%s* is now $%.2f a pint and $%.2f for 10oz (was %s)." % (b["name"], pint, ten, was)
+        elif pint is not None:
+            old = b.get("price"); b["price"] = pint
+            change = "%s $%.2f" % (b["name"], pint)
+            reply = ":moneybag: *%s* pint is now $%.2f (was $%.2f). Change the 10oz too if it moved: _\"%s 10oz is now $X\"_" % (b["name"], pint, old or 0, b["name"])
+        else:
+            b["price10"] = ten
+            change = "%s 10oz $%.2f" % (b["name"], ten)
+            reply = ":moneybag: *%s* 10oz is now $%.2f." % (b["name"], ten)
+
+    elif action == "price_ask":
+        b = match_beer(item, beers)
+        if not b and not match_also(item, also_list(data)) and not mentioned(msg.get("text", "")):
+            return None                       # "happy hour is now $1 off pints": not a beer, not a row, not said to Computa
+        if b:
+            reply = (":grey_question: That reads like a price for *%s*, but I couldn't tell which number is which, so nothing changed. "
+                     "Say it like _\"%s is now $X and $Y for 10oz\"_." % (b["name"], b["name"]))
+        elif match_also(item, also_list(data)):
+            side = match_also(item, also_list(data))
+            reply = (":grey_question: For a price on the Also Pouring panel: _\"%s to also pouring $X\"_." % side["name"].lower())
+        else:
+            reply = ":grey_question: Couldn't find *%s* on the tap list." % item
 
     elif action == "price":
         b = match_beer(item, beers)
