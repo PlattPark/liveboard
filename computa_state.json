@@ -22,8 +22,8 @@
   "ledger": {
    "Platty Lite": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 0,
-    "pints": 0
+    "oz": 16.0,
+    "pints": 1.0
    },
    "Astronaut Amber": {
     "base": "2026-12-21T19:35:18.958Z",
@@ -37,8 +37,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 0,
-    "pints": 0
+    "oz": 64.0,
+    "pints": 4.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
@@ -101,7 +101,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-21T21:13:37+00:00",
+  "orders_since": "2026-12-21T21:44:12+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
