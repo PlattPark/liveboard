@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- built 2026-12-21T18:35Z from src @ 65ffab2 - GENERATED FILE: edit src/, never this -->
+<!DOCTYPE html><!-- built 2026-12-21T18:47Z from src @ 594dbee - GENERATED FILE: edit src/, never this -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -543,7 +543,10 @@ function render(s){
     if (ev&&ev.title==='Industry night' && phase==='run') cls='scene-industry';
     if (ev&&ev.fest && phase==='run') cls+=' scene-fest';
     document.body.className=cls;
-    if(cls.includes('scene-industry')) $('wxIco').textContent='NIGHT';
+    // NIGHT was the look of the simulated industry-night scene. On the live wall Industry Night runs all day Monday,
+    // so every redraw wrote NIGHT beside the temperature until the 5-second tick put the weather back - and with no
+    // answer from the weather service it stayed (Dec 21 2026, a Monday, 11:39am). Only the simulation says it now.
+    if(cls.includes('scene-industry') && !window.__wxWord) $('wxIco').textContent='NIGHT';
     snow(s.weather.scene==='snow');
   }
   const hh=s.context&&s.context.happyHour;
