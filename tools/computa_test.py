@@ -727,7 +727,7 @@ if vn:
 # ---- 17. Paige's pumpkin prices (Dec 21 2026), and a bartender talking after a power cut (Dec 18) -------------------------
 # Paige set the register to $5 and $3 at 11:04, then told Computa three ways in three minutes. None was understood: the
 # first and third were answered with how to change a beer's STYLE, the second with "price of pumpkin isn't on the tap
-# list" and a DM to Colby. The wall said $8 and $6 for twenty minutes while the register rang $5 and $3.
+# list - logged for Colby". The wall said $8 and $6 for twenty minutes while the register rang $5 and $3.
 # Three nights earlier the power went out; Melissa wrote that she had the TV back on, "...and got it back on" was read
 # as two beers coming back, she got twenty lines in reply and Colby got two DMs at 10:32pm.
 d17 = {"beers": wall(), "recent": []}

@@ -414,7 +414,7 @@ ABV_RE     = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+(?:is\s+(?:now\s+)?|a
 # Dec 21 2026: Paige set Grandma's Pumpkin Pie to $5 and $3 at the register, then told Computa three ways in three
 # minutes, and none was understood:
 #   "grandmas pumpkin pie is now $5 and $3 for 10oz"                  -> answered with how to change a beer's style
-#   "the price of pumpkin Is now $5 for pint and $3 for 10oz"         -> "price of pumpkin isn't on the tap list", DM to Colby
+#   "the price of pumpkin Is now $5 for pint and $3 for 10oz"         -> "price of pumpkin isn't on the tap list ... logged for Colby"
 #   "Grandmas Pumpkin Pie price is now $5 for pint and $3 for 10oz"   -> the style answer again
 # PRICE_RE and PRICE10_RE each read one price said one way. read_prices() reads a line that carries a pint price, a
 # 10oz price or both, with the labels before the numbers or after them, and price_item() takes "the price of" and
