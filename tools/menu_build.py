@@ -440,6 +440,16 @@ def main():
     guest = any(b.get("guest") for b in data.get("beers", []))
     s = re.sub(r"House taps, brewed 40 feet away(?: \u2014 plus a guest tap)?\.",
                "House taps, brewed 40 feet away \u2014 plus a guest tap." if guest else "House taps, brewed 40 feet away.", s, count=1)
+    # "10oz $4.75–6.25" in that same line was typed once, by hand. Dec 21 2026: Grandma's Pumpkin Pie went to $5 a pint
+    # and $3 for 10oz and the menu still said a 10oz started at $4.75. The range follows the list now.
+    tens = []
+    for b in data.get("beers", []):
+        try:
+            if b.get("price10") not in (None, ""): tens.append(float(b["price10"]))
+        except (TypeError, ValueError):
+            pass
+    if tens:
+        s = re.sub(r"(\b10oz )\$\d+(?:\.\d+)?(?:\u2013\d+(?:\.\d+)?)?(?= \u00b7 crowlers)", lambda m: m.group(1) + price_span(tens), s, count=1)
     s = between_marks(s, "card", card_block(data))
     s = na_lines(s, data)
     if "hot_reg" in state:                                       # until the register has been read once, the section stays as it is
