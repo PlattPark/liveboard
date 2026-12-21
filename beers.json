@@ -1,7 +1,7 @@
 {
  "_comment": "What's pouring at Platt Park. The board AND the menu both read this file - edit here, nothing else. 'note' is the menu tasting line; 'remainingOz' drives the tank fill. 'medals' = [{comp, level, year, show}]: show 'wall' = plaque on the tank + menu line (GABF / US Open / State Fair / World Beer Cup / Brewers Cup), 'menu' = menu line only, 'site' = record only (DIBC and other points-based comps - never the wall or the menu). Computa: 'nutorious medal: US Open gold 2026' / 'take the bronze off nutorious wall'.",
- "updated": "2026-12-21T19:43:16+00:00",
- "updatedBy": "Belle Luci level 6.1 (sheet); Tropical Snow Dance level 1.2 (sheet); Astronaut Amber level 19.0 (sheet); Phaded level 2.4 (sheet); Platt Park Porter level 6.3 (sheet); Platty Lite level 7.4 (sheet); Madagascar Dream level 13.0 (sheet); Plattmosphere level 8.7 (sheet)",
+ "updated": "2026-12-21T20:33:37+00:00",
+ "updatedBy": "kegs by the register: Kid Decibel 691 oz",
  "beers": [
   {
    "id": "platty-lite",
@@ -254,13 +254,13 @@
    "price10": 5.5,
    "vessel": "keg-half",
    "vesselLabel": "1/2 BBL",
-   "remainingOz": 755,
+   "remainingOz": 691,
    "tappedDaysAgo": 0,
    "color": "#d69a2b",
    "colorTop": "#eebd55",
    "rating": 0,
    "note": "Collab w/ Goldspot",
-   "levelAt": "2026-12-21T05:12:04+00:00",
+   "levelAt": "2026-12-21T20:33:37+00:00",
    "tappedAt": 1797621587509,
    "wall": "West Coast Lager · Collab w/ Goldspot",
    "sash": "last keg"
