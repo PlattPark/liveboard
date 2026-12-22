@@ -18,7 +18,10 @@ const target = path.resolve(args[0]);
 const compareIdx = args.indexOf('--compare');
 const compareTo = compareIdx >= 0 ? path.resolve(args[compareIdx + 1]) : null;
 const repo = path.resolve(__dirname, '..');
-const beers = JSON.parse(fs.readFileSync(path.join(repo, 'beers.json'), 'utf8'));
+// CHECK_BEERS=/path/to/beers.json runs every scene against another list (unset = the repo's own). Dec 22 2026: the
+// check went red the first time the real file held a row marked "out" - run it against such a file before pushing one.
+const beersPath = process.env.CHECK_BEERS ? path.resolve(process.env.CHECK_BEERS) : path.join(repo, 'beers.json');
+const beers = JSON.parse(fs.readFileSync(beersPath, 'utf8'));
 const chrome = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 // CHECK_ONLY="no band|card: 12" runs just the scenes whose names match (for working on one thing; unset = everything)
 const only = process.env.CHECK_ONLY ? new RegExp(process.env.CHECK_ONLY, 'i') : null;
@@ -49,7 +52,7 @@ async function open(browser, file, iso, freeze, opt) {
       headers: { 'Access-Control-Allow-Origin': '*' },
       body: JSON.stringify({ current: { temperature_2m: opt.temp == null ? 64 : opt.temp, weather_code: opt.code == null ? 1 : opt.code }, daily: { sunset: [iso.slice(0, 10) + 'T19:03'] } }) });
     if (u.includes('beers.json')) return r.respond({ status: 200, contentType: 'application/json',
-      body: opt.beers ? JSON.stringify(opt.beers) : fs.readFileSync(path.join(repo, 'beers.json'), 'utf8') });
+      body: opt.beers ? JSON.stringify(opt.beers) : fs.readFileSync(beersPath, 'utf8') });
     if (u.includes('menu_state.json')) return r.respond({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ four_packs: '4-packs to go: Chela Morena $15 \u00b7 Pistachio $16 \u00b7 Plattmosphere $18 \u00b7 also at gatesdeli.com for pickup.' }) });
     if (r.method() === 'HEAD') return r.respond({ status: 200, headers: { etag: '"check"' }, body: '' });
@@ -102,7 +105,7 @@ async function open(browser, file, iso, freeze, opt) {
 
   /* ---- LAYOUT: the fixes from Oct 20 2026 hold in every state the wall can be in ----
      (band / no band, snow, heat, dusk, night, each season's map, a full wall, a short wall, sashes, NEW, long names) */
-  const base = JSON.parse(fs.readFileSync(path.join(repo, 'beers.json'), 'utf8'));
+  const base = JSON.parse(fs.readFileSync(beersPath, 'utf8'));
   const clone = o => JSON.parse(JSON.stringify(o));
   const many = clone(base); while (many.beers.length < 16) { const b = clone(base.beers[many.beers.length % base.beers.length]); b.id += '-x' + many.beers.length; b.name += ' ' + many.beers.length; many.beers.push(b); }
   const few = clone(base); few.beers = few.beers.slice(0, 4);
@@ -112,7 +115,13 @@ async function open(browser, file, iso, freeze, opt) {
     odd.beers[2].name = 'Grandma\u2019s Extra Long Pumpkin Pie Ale'; delete odd.beers[3].note; odd.beers[4].pick = true;
   // Nov 23 2026: the ranger's seat must not follow what Also Pouring says. The crew shortened two lines on Nov 20 and he
   // stood 16px off the rail for three days. Shorter, taller, and a card grown down into his space (he gets smaller).
-  const rows = Array.isArray(base.also) && base.also.length ? base.also : [{ name: 'Dry Cider', sub: '2 Towns', price: '$9' }, { name: 'Wine', sub: 'red \u00b7 white \u00b7 ros\u00e9', price: '$9\u201311' }];
+  // Dec 22 2026: a row the crew 86'd stays in the file marked "out" and is not drawn. The scenes below are about the
+  // panel at its fullest - the wall has to fit on the day the row returns - so each starts with every such row back on,
+  // reading the line it held. (Every scene that uses the file as it is checks the panel with the row off.) The first
+  // time the real file held such a row, two of these scenes counted it among the rows the wall should draw and the
+  // run went red with nothing wrong on the wall.
+  const backOn = x => { if (!x || !x.out) return x; const y = Object.assign({}, x); if (y.held) y.sub = y.held; delete y.out; delete y.held; return y; };
+  const rows = (Array.isArray(base.also) && base.also.length ? base.also : [{ name: 'Dry Cider', sub: '2 Towns', price: '$9' }, { name: 'Wine', sub: 'red \u00b7 white \u00b7 ros\u00e9', price: '$9\u201311' }]).map(backOn);
   const alsoOf = fn => { const d = clone(base); d.also = fn(clone(rows)); return d; };
   const alsoShort = alsoOf(a => a.slice(0, Math.max(2, a.length - 2)).map(x => Object.assign(x, { sub: 'ask' })));
   const alsoWraps = alsoOf(a => a.map((x, i) => i < 3 ? Object.assign(x, { sub: 'a longer line that wraps to a second row' }) : x));
@@ -124,7 +133,7 @@ async function open(browser, file, iso, freeze, opt) {
   const alsoTwo  = alsoOf(a => [Object.assign({}, hotRow, { sub: 'Hot Honey Toddy \u00b7 Mexican Hot Chocolate' })].concat(a.filter(x => x.name !== hotRow.name && !x.na)).slice(0, 8));
   // Dec 3 2026: a row marked "na" (the N/A kombucha on the draft line) lives on the phone menu, never on the wall
   const naRow = { name: 'N/A Kombucha', sub: 'On draft from On The Fence Kombucha, Englewood', na: true };
-  const wallRows = (base.also || []).filter(x => !x.na);
+  const wallRows = rows.filter(x => !x.na);
   const alsoNA = alsoOf(a => [naRow].concat(a.filter(x => !x.na)).concat([Object.assign({}, naRow, { name: 'N/A Draft Soda' })]));
   // Dec 22 2026: the bar ran out of the seasonal cider, the crew 86'd it, and the wall kept the row with "ask your
   // bartender" under it. A row marked "out" keeps its place in the file and is not drawn until it is back.
@@ -218,6 +227,12 @@ async function open(browser, file, iso, freeze, opt) {
                      `${n}: the wall draws its own ${sc.rows.length} rows and neither N/A row (${L.also.names.length} drawn)`);
     if (sc.gone) say(L.also.names.length === wallRows.length - 1 && !L.also.names.includes(sc.gone) && !/ask your bartender/i.test(L.also.subs.join(' ')),
                      `${n}: "${sc.gone}" is out and is not drawn, and nothing says ask your bartender (${L.also.names.length} of ${wallRows.length} rows drawn)`);
+    { // whatever the scene, a row the file marks "out" is never on the wall (said only when the scene's list has one)
+      const list = (sc.beers || base).also || [], off = list.filter(x => x.out && !x.na).map(x => x.name);
+      const on = list.filter(x => !x.out && !x.na).map(x => x.name);
+      if (off.length) say(!L.also.names.some(nm => off.includes(nm) && !on.includes(nm)),
+                          `${n}: no row that is off the board is drawn (off: ${off.join(', ')}; ${L.also.names.length} drawn)`);
+    }
     if (sc.ranger) say(L.also.ranger >= sc.ranger, `${n}: the ranger keeps ${Math.round(sc.ranger * 100)}% of his size or more under the taller card (${Math.round(L.also.ranger * 100)}%)`);
     if (L.ranger && L.qcell) {
       const cx = (L.ranger.l + L.ranger.r) / 2, qx = (L.qcell.l + L.qcell.r) / 2;
