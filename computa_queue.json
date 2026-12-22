@@ -232,5 +232,11 @@
   "item": "price of pumpkin",
   "flavor": "$5 for pint and $3 for 10oz",
   "text": "<@U0C2GMAT8CD> the price of pumpkin Is now $5 for pint and $3 for 10oz"
+ },
+ {
+  "ts": "1797978802.101799",
+  "action": "remove_unmatched",
+  "item": "ask your bartender",
+  "text": "<@U0C2GMAT8CD> 86 ask your bartender"
  }
 ]
