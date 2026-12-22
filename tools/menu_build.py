@@ -122,7 +122,7 @@ def hot_names(data):
     """The drinks under the wall's Hot Cocktails row, in the wall's order. [] = no row, or nothing listed under it."""
     row = next((a for a in data.get("also") or [] if norm(a.get("name")) == HOT_ROW), None)
     sub = SENT_USING.sub("", (row or {}).get("sub") or "").strip()
-    if not row or not sub or sub.lower() == NO_FLAVOR:
+    if not row or row.get("out") or not sub or sub.lower() == NO_FLAVOR:
         return []
     return [f.strip() for f in sub.split("\u00b7") if f.strip()]
 
@@ -195,10 +195,18 @@ def also_rows(data, known=None):
     for a in data.get("also") or []:
         if a.get("na") or norm(a.get("name")) in ALSO_SKIP_ON_MENU or (hot and norm(a.get("name")) == HOT_ROW):
             continue
+        if a.get("out"):          # Dec 22 2026: 86'd, so off the wall and off this menu until it is back (computa.py)
+            continue
         sub = SENT_USING.sub("", a.get("sub") or "").strip()
         out.append(ITEM.format(n=esc(a.get("name", "")), p=esc(known.get(norm(a.get("name"))) or a.get("price", "")),
                                d='<div class="id">%s</div>' % esc(sub) if sub else ""))
+    # "a small pour of either cider" counts the cider rows that are on: with one of the two out (Dec 22 2026) there is no
+    # "either", and with none there is nothing to taste.
+    ciders = [a for a in data.get("also") or [] if "cider" in (a.get("name") or "").lower() and not a.get("na") and not a.get("out")]
     for name, price, sub in ALSO_EXTRAS:
+        if norm(name) == "cidertaster":
+            if not ciders: continue
+            if len(ciders) == 1: sub = "a small pour of the cider"
         out.append(ITEM.format(n=esc(name), p=esc(known.get(norm(name)) or price), d='<div class="id">%s</div>' % esc(sub) if sub else ""))
     return "".join(out)
 
@@ -510,7 +518,7 @@ def main():
                 else:
                     reg = register_price(links.get(norm(a.get("name"))) or "{%s}" % a.get("name"), by)
                 if reg: also_reg[norm(a["name"])] = reg
-                if reg and reg != a.get("price"):
+                if reg and reg != a.get("price") and not a.get("out"):      # a row that is off the board has no price to be wrong
                     wall_fix.append("%s: wall %s, register %s - type _%s to also pouring %s_" % (a["name"], a.get("price"), reg, a["name"].lower(), reg))
             state["also_reg"] = also_reg
             if diffs and MODE == "apply":

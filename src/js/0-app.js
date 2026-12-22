@@ -304,11 +304,14 @@ function tapFingerprint(text){ var h = 5381; for(var i = 0; i < text.length; i++
    "add X to also pouring: sub, $9"); the panel rebuilds from it. No "also" key = the markup in board.html.
    Dec 3 2026: a row marked "na": true (the N/A kombucha on the draft line) is not drawn here - the panel's foot
    already says "NA options too", and eight rows is what fits above the ranger. The phone menu lists it under
-   N/A & Soft Drinks (tools/menu_build.py) and Computa edits it with "na kombucha is now ...". */
+   N/A & Soft Drinks (tools/menu_build.py) and Computa edits it with "na kombucha is now ...".
+   Dec 22 2026: a row marked "out": true is not drawn either. The bar ran out of the seasonal cider, the crew 86'd it
+   twice, and the wall kept the row with "ask your bartender" under it. Computa marks a row out when it is 86'd (or
+   its last drink is) and clears the mark when it is back; the row keeps its place in the file meanwhile. */
 var _alsoFp = '';
 function renderAlso(list){
   var side = document.getElementById('side'); if(!side) return;
-  list = (list||[]).filter(function(it){ return !(it && it.na); });
+  list = (list||[]).filter(function(it){ return !(it && (it.na || it.out)); });
   var fp = JSON.stringify(list); if(fp === _alsoFp) return; _alsoFp = fp;
   var esc = function(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   // Nov 2026: ciders always sit together - every cider row moves up to sit right after the first one,

@@ -126,6 +126,10 @@ async function open(browser, file, iso, freeze, opt) {
   const naRow = { name: 'N/A Kombucha', sub: 'On draft from On The Fence Kombucha, Englewood', na: true };
   const wallRows = (base.also || []).filter(x => !x.na);
   const alsoNA = alsoOf(a => [naRow].concat(a.filter(x => !x.na)).concat([Object.assign({}, naRow, { name: 'N/A Draft Soda' })]));
+  // Dec 22 2026: the bar ran out of the seasonal cider, the crew 86'd it, and the wall kept the row with "ask your
+  // bartender" under it. A row marked "out" keeps its place in the file and is not drawn until it is back.
+  const outAt = Math.min(1, wallRows.length - 1);
+  const alsoOut = alsoOf(a => a.map(x => (wallRows[outAt] && x.name === wallRows[outAt].name) ? Object.assign(x, { out: true, held: x.sub, sub: 'ask your bartender' }) : x));
   const SCENES = [
     { name: 'tue 4pm band',            at: '2026-10-20T16:00:00-06:00' },
     { name: 'mon 6pm industry band',   at: '2026-10-19T18:00:00-06:00' },
@@ -151,6 +155,7 @@ async function open(browser, file, iso, freeze, opt) {
     { name: 'also pouring: four under one row, band day', at: '2026-12-07T17:00:00-07:00', beers: alsoList, list: 4, ranger: 0.8 },
     { name: 'also pouring: two under one row',    at: '2026-12-03T16:00:00-07:00', beers: alsoTwo,  list: 2 },
     { name: 'also pouring: N/A rows in the file', at: '2026-12-03T16:00:00-07:00', beers: alsoNA,   rows: wallRows.map(x => x.name) },
+    { name: 'also pouring: a row that is out',    at: '2026-12-03T16:00:00-07:00', beers: alsoOut,  gone: (wallRows[outAt] || {}).name },
   ];
   for (const sc of SCENES) {
     if (only && !only.test(sc.name)) continue;
@@ -175,7 +180,8 @@ async function open(browser, file, iso, freeze, opt) {
       const side = R(document.querySelector('.side'));
       // Also Pouring, line by line: nothing past the card's edge, no drink's name under its row's price
       const also = { issues: [], list: 0, tight: document.querySelector('.side').classList.contains('tight'),
-                     names: [...document.querySelectorAll('.side .s-item .s-name')].map(e => e.textContent) };
+                     names: [...document.querySelectorAll('.side .s-item .s-name')].map(e => e.textContent),
+                     subs: [...document.querySelectorAll('.side .s-item')].map(e => e.textContent) };
       const rg = document.querySelector('.ranger'); also.ranger = rg && rg.__w0 ? rg.offsetWidth / rg.__w0 : 1;
       document.querySelectorAll('.side .s-item').forEach(it => {
         const nm = it.querySelector('.s-name'), fl = it.querySelector('.s-flavor'), pr = it.querySelector('.s-price'); if (!nm || !fl || !pr) return;
@@ -210,6 +216,8 @@ async function open(browser, file, iso, freeze, opt) {
     if (sc.list) say(L.also.list === sc.list && L.also.tight, `${n}: the drinks under the row sit one to a line (${L.also.list} lines for ${sc.list} drinks, rows closed up: ${L.also.tight})`);
     if (sc.rows) say(sc.rows.length > 0 && L.also.names.length === sc.rows.length && sc.rows.every(r => L.also.names.includes(r)) && !L.also.names.some(r => /^N\/A/.test(r)),
                      `${n}: the wall draws its own ${sc.rows.length} rows and neither N/A row (${L.also.names.length} drawn)`);
+    if (sc.gone) say(L.also.names.length === wallRows.length - 1 && !L.also.names.includes(sc.gone) && !/ask your bartender/i.test(L.also.subs.join(' ')),
+                     `${n}: "${sc.gone}" is out and is not drawn, and nothing says ask your bartender (${L.also.names.length} of ${wallRows.length} rows drawn)`);
     if (sc.ranger) say(L.also.ranger >= sc.ranger, `${n}: the ranger keeps ${Math.round(sc.ranger * 100)}% of his size or more under the taller card (${Math.round(L.also.ranger * 100)}%)`);
     if (L.ranger && L.qcell) {
       const cx = (L.ranger.l + L.ranger.r) / 2, qx = (L.qcell.l + L.qcell.r) / 2;
