@@ -27,8 +27,8 @@
    },
    "Astronaut Amber": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 202.0,
-    "pints": 12.0
+    "oz": 222.0,
+    "pints": 13.0
    },
    "Nutorious": {
     "base": "2026-11-16T19:58:54.111Z",
@@ -37,13 +37,13 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 352.0,
-    "pints": 22.0
+    "oz": 368.0,
+    "pints": 23.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 1120.0,
-    "pints": 66.0
+    "oz": 1136.0,
+    "pints": 67.0
    },
    "Witbier": {
     "base": "2026-11-30T20:01:02.530Z",
@@ -52,8 +52,8 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 448.0,
-    "pints": 28.0
+    "oz": 496.0,
+    "pints": 31.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -72,8 +72,8 @@
    },
    "Plattmosphere": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 378.0,
-    "pints": 23.0
+    "oz": 458.0,
+    "pints": 28.0
    },
    "Platt Park Porter": {
     "base": "2026-12-21T19:35:18.958Z",
@@ -92,16 +92,16 @@
    },
    "Velvet Ninja": {
     "base": "2026-12-18T19:07:00+00:00",
-    "oz": 1054.0,
-    "pints": 56.0
+    "oz": 1070.0,
+    "pints": 57.0
    },
    "Kid Decibel": {
     "base": "2026-12-22T20:15:23+00:00",
-    "oz": 16.0,
-    "pints": 1.0
+    "oz": 32.0,
+    "pints": 2.0
    }
   },
-  "orders_since": "2026-12-22T22:17:00+00:00",
+  "orders_since": "2026-12-22T22:47:36+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
