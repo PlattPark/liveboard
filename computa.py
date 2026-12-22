@@ -21,6 +21,9 @@ UNDERSTANDS
   pumpkin is now $5 and $3 for 10oz        both prices in one line, labels before or after ("the price of pumpkin is now
                                            $5 for pint and $3 for 10oz"); one price works too ("pumpkin is now $5")
   86 fireside cider / fireside cider is back   one drink under an Also Pouring row: off the row / back in its place
+  86 seasonal cider / seasonal cider is back   a whole row: off the wall and the phone menu / back in its place with its
+                                           line. A row is also off when its last drink is 86'd. ("remove X from also
+                                           pouring" deletes a row for good.)
   na kombucha is now On The Fence ...      the N/A kombucha on the draft line (phone menu, under N/A - not the wall)
   nutorious medal: US Open gold 2026       plaque on the tank + menu line (DIBC etc. = record only)
   take the bronze off nutorious wall       older medal steps down to the menu line
@@ -369,6 +372,13 @@ def set_flavors(it, flavors):
 #   "held"  the line as it read when the whole row was 86'd
 # "<drink> is back" and "<row> is back" restore from those. The wall and the phone menu never read these keys, and
 # they are gone again once everything is back. Writing a row's line outright ("hot cocktails is now ...") clears them.
+#
+# Dec 22 2026: the bar ran out of the seasonal cider. "86 seasonal cider please" got a tick and the row stayed on the
+# wall with "ask your bartender" under it; so did "86 the seasonal cider completely off the board"; then the bartender
+# tried "86 ask your bartender". 86 means gone. A row with nothing left under it after an 86 is marked
+#   "out"   true: the wall and the phone menu do not draw the row. It keeps its place, its price and its "held" line.
+# and is drawn again when it, or a drink of its own, is back, or when someone says what is on now. "ask your bartender"
+# is left for a row that was added with nothing under it.
 def take_off(row, flavor):
     have = _flavors(row)
     if not row.get("off"):
@@ -402,8 +412,13 @@ def held_row(name, lst):
     side = match_also(name, lst)
     return side if side is not None and side.get("held") and not _flavors(side) else None
 
+def out_row(name, lst):
+    """The row these words mean, if it is off the board."""
+    side = match_also(name, lst)
+    return side if side is not None and side.get("out") else None
+
 def forget_off(row):
-    for k in ("off", "order", "held"):
+    for k in ("off", "order", "held", "out"):
         row.pop(k, None)
 
 GUEST_RE    = re.compile(r"^(?:the\s+)?(?P<item>.{2,48}?)\s+(?:is\s+(?:a\s+|our\s+)?guest\s+tap|guest\s+tap\s*[:=]?\s*(?P<state>on|yes|off|no)?|sash\s*[:=]\s*(?P<sash>.{2,24}?))[.!]?\s*$", re.I)
@@ -1001,7 +1016,9 @@ def whats_where(data):
     if recent:
         out.append("Recently off: " + " \u00b7 ".join(b["name"] for b in recent[:8]))
     also = data.get("also") if isinstance(data.get("also"), list) else ALSO_DEFAULT
-    out.append("Also pouring: " + " \u00b7 ".join(x["name"] for x in also if not x.get("na")))
+    out.append("Also pouring: " + " \u00b7 ".join(x["name"] for x in also if not x.get("na") and not x.get("out")))
+    if any(x.get("out") for x in also):
+        out.append("Off the panel: " + " \u00b7 ".join(x["name"] for x in also if x.get("out")))
     na = [x for x in also if x.get("na")]
     if na:                                    # not on the wall: the phone menu's N/A list
         out.append("N/A on the phone menu: " + " \u00b7 ".join("%s (%s)" % (x["name"], x.get("sub") or NO_FLAVOR) for x in na))
@@ -1255,24 +1272,44 @@ def handle_one(msg, data, queue, channel, action, item, extra):
             reply = (":white_check_mark: 86'd *%s* - off %s within a "
                      "couple of minutes.\nSay _\"%s is back on\"_ when it returns." % (b["name"], reaches(), b["name"]))
             reply += square_aside(b["name"], back=False)
+        elif not reply and norm(re.sub(r"^(?:the|that|this)\s+", "", item.strip(), flags=re.I)) in ("askyourbartender", "askthebartender", "askbartender"):
+            # "86 ask your bartender" (Dec 22 2026): the row that says it is what they want gone
+            bare = [x for x in also_list(data) if not x.get("na") and not x.get("out") and not _flavors(x)]
+            if len(bare) == 1:
+                bare[0]["out"] = True
+                change = "also pouring: %s out" % bare[0]["name"]
+                reply = ":white_check_mark: *%s* is off the board. Say _\"%s is back\"_ when it returns." % (bare[0]["name"], bare[0]["name"].lower())
+            elif bare:
+                reply = ":grey_question: Which one? %s. Say _\"86 %s\"_." % (" \u00b7 ".join(x["name"] for x in bare), bare[0]["name"].lower())
+            else:
+                reply = ":grey_question: Nothing on the panel says _ask your bartender_ right now."
         elif not reply and match_also(item, data.get("also") if isinstance(data.get("also"), list) else ALSO_DEFAULT):
             side = match_also(item, also_list(data))
-            if _flavors(side):
-                side["held"] = side["sub"]                   # "<row> is back" puts this line back
-            set_flavors(side, [])
-            same = (" Say _\"%s is back\"_ if it's the same again." % side["name"].lower()) if side.get("held") else ""
-            change = "also pouring: %s out" % side["name"]
-            if side.get("na"):
-                reply = (":white_check_mark: *%s* is out - the phone menu's N/A line goes back to plain. Say _\"%s is now <maker and flavor>\"_ "
-                         "when the next one's on.%s" % (side["name"], side["name"].lower(), same))
+            if side.get("out"):
+                reply = ":information_source: *%s* is already off the board. Say _\"%s is back\"_ when it returns." % (side["name"], side["name"].lower())
             else:
-                reply = (":white_check_mark: *%s* is out - the panel now says _ask your bartender_. Say _\"%s is now <flavor>\"_ when the "
-                         "next one's on, or _\"remove %s from also pouring\"_ to take the whole row down.%s" % (side["name"], side["name"].lower(), side["name"].lower(), same))
+                if _flavors(side):
+                    side["held"] = side["sub"]                   # "<row> is back" puts this line back
+                set_flavors(side, [])
+                change = "also pouring: %s out" % side["name"]
+                if side.get("na"):
+                    same = (" Say _\"%s is back\"_ if it's the same again." % side["name"].lower()) if side.get("held") else ""
+                    reply = (":white_check_mark: *%s* is out - the phone menu's N/A line goes back to plain. Say _\"%s is now <maker and flavor>\"_ "
+                             "when the next one's on.%s" % (side["name"], side["name"].lower(), same))
+                else:
+                    side["out"] = True                           # off the wall and the phone menu until it is back
+                    reply = (":white_check_mark: *%s* is off the board. Say _\"%s is back\"_ when it returns, or _\"%s is now <flavor>\"_ "
+                             "for a new one." % (side["name"], side["name"].lower(), side["name"].lower()))
         elif not reply and match_flavor(item, also_list(data))[0]:
             row, fl = match_flavor(item, also_list(data))
             take_off(row, fl)
             change = "also pouring: %s -%s" % (row["name"], fl)
-            reply = (":white_check_mark: *%s* is off - %s now reads _%s_. Say _\"%s is back\"_ when it returns." % (fl, row["name"], row["sub"], fl.lower()))
+            if not _flavors(row) and not row.get("na"):
+                row["out"] = True                                # that was the last one under it: the row goes too
+                reply = (":white_check_mark: *%s* is off, and with nothing left under it *%s* is off the board too. Say _\"%s is back\"_ "
+                         "when it returns." % (fl, row["name"], fl.lower()))
+            else:
+                reply = (":white_check_mark: *%s* is off - %s now reads _%s_. Say _\"%s is back\"_ when it returns." % (fl, row["name"], row["sub"], fl.lower()))
         elif not reply:
             ok, sq_reply, _ = square_move(item, back=False)
             if sq_reply:
@@ -1307,12 +1344,21 @@ def handle_one(msg, data, queue, channel, action, item, extra):
         elif held_row(item, side_rows):
             side = held_row(item, side_rows)                 # "hot cocktails are back": the row was 86'd whole and remembers its line
             side["sub"] = side.pop("held")
+            side.pop("out", None)
             change = "also pouring: %s back" % side["name"]
             reply = ":white_check_mark: *%s* is back - %s reads _%s_ again." % (side["name"], where_it_shows(side), side["sub"])
+            reply += square_aside(side["name"], back=True)
+        elif out_row(item, side_rows):
+            side = out_row(item, side_rows)                  # off the board with no line of its own to restore
+            side.pop("out", None)
+            change = "also pouring: %s back" % side["name"]
+            reply = (":white_check_mark: *%s* is back on the board%s." % (side["name"], (" - it reads _%s_" % side["sub"]) if _flavors(side) else
+                     (" - say _\"%s is now <flavor>\"_ to put what's pouring under it" % side["name"].lower())))
             reply += square_aside(side["name"], back=True)
         elif not match_also(item, side_rows) and match_off(item, side_rows)[0]:
             row, fl = match_off(item, side_rows)             # "fireside cider is back": one drink that was 86'd from its row
             put_back(row, fl)                                # (a word that means a whole row - "cider" - never lands here)
+            row.pop("out", None)
             change = "also pouring: %s +%s" % (row["name"], fl)
             reply = ":white_check_mark: *%s* is back - %s now reads _%s_." % (fl, row["name"], row["sub"])
             reply += square_aside(fl, back=True)
@@ -1577,7 +1623,7 @@ def handle_one(msg, data, queue, channel, action, item, extra):
                 if norm(fl) not in [norm(f) for f in have]:
                     have.append(style_case(fl))
                 set_flavors(row, have)
-            row.pop("held", None)
+            row.pop("held", None); row.pop("out", None)      # something is under it again: the row is on
             change = "also pouring: %s +%s" % (row["name"], fl)
             reply = ":pencil2: %s now reads _%s_." % (row["name"], row["sub"])
         else:

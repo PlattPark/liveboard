@@ -822,6 +822,71 @@ del _sent17[:]; c._nudged.clear()
 out = say17("<@U0C2GMAT8CD> got it back on", "17.24")
 check("and anything said to Computa by name is answered", bool(said17(out)), True)
 
+# ---- 18. Melissa and the seasonal cider (Dec 22 2026) -----------------------------------------------------------------------
+# The bar ran out. "86 seasonal cider please" got a tick, and the row stayed on the wall and the phone menu with "ask your
+# bartender" under it. "86 the seasonal cider completely off the board": the same, and a second empty commit. Then
+# "86 ask your bartender", answered with a list of everything pouring. The words that did take a row down ("remove
+# seasonal cider from also pouring") were in a reply the bot does not post. 86 means gone: a row with nothing left under it
+# is off the board, keeps its place and its line, and is back when someone says so.
+ALSO18 = [{"name": "Hot Cocktails", "sub": "Hot Honey Toddy \u00b7 Fireside Cider \u00b7 Alpine Aperol Cider \u00b7 Candy Cane Lane", "price": "$10\u201312"},
+          {"name": "Dry Cider", "sub": "2 Towns", "price": "$9"}, {"name": "Hard Italian Soda", "sub": "Bravazzi Lemonata", "price": "$9"},
+          {"name": "Wine", "sub": "red \u00b7 white \u00b7 ros\u00e9", "price": "$9\u201311"}, {"name": "Transfusion", "sub": "Seasonal cider draft", "price": "$12"},
+          {"name": "Frozen Drinks", "sub": "Mexican Firing Squad", "price": "$12"}, {"name": "Seasonal Cider", "sub": "apple orange cranberry", "price": "$9"},
+          {"name": "Hard Kombucha", "sub": "hibiscus lemonade", "price": "$9"},
+          {"name": "N/A Kombucha", "sub": "On draft from On The Fence Kombucha, Englewood", "na": True}]
+d18 = {"beers": wall(), "recent": [], "also": json.loads(json.dumps(ALSO18))}
+def say18(text, ts):
+    del _sent17[:]; c._nudged.clear()
+    real = c.slack
+    c.slack = lambda *a, **k: (_sent17.append((a, k)), {"ok": True})[1]
+    try:
+        return c.handle({"ts": ts, "text": text, "user": "U0AQE21GCPN"}, d18, [], "C0AQ68G7DRB")
+    finally:
+        c.slack = real
+def row18(name):
+    return next((a for a in d18["also"] if a["name"] == name), None)
+def shown18():
+    return [a["name"] for a in d18["also"] if not a.get("na") and not a.get("out")]
+
+out = say18("<@U0C2GMAT8CD> 86 seasonal cider please", "18.0")
+sc18 = row18("Seasonal Cider")
+check("86 a row: it is off the board, not left up with 'ask your bartender'", (bool(sc18.get("out")), "Seasonal Cider" in shown18(), len(shown18())), (True, False, 7))
+check("it keeps its place, its price and its line for when it returns",
+      ([a["name"] for a in d18["also"]].index("Seasonal Cider"), sc18.get("held"), sc18.get("price")), (6, "apple orange cranberry", "$9"))
+check("one line back - a tick in Slack - and it does not say 'ask your bartender'",
+      (bool(out and out[0]), "\n" in said17(out).strip(), said17(out).startswith(":white_check_mark:"), "ask your bartender" in said17(out)), (True, False, True, False))
+out = say18("<@U0C2GMAT8CD> 86 the seasonal cider completely off the board", "18.1")
+check("said again: nothing to change, and it says the row is already off", (bool(sc18.get("out")), bool(out and out[0]), "already off" in said17(out)), (True, False, True))
+ww = c.whats_where(d18)
+check("it is no longer listed as pouring", ("Seasonal Cider" in ww.split("Also pouring:")[1].split("\n")[0], "Off the panel: Seasonal Cider" in ww), (False, True))
+out = say18("seasonal cider is back", "18.2")
+check("'is back' returns it to its place with its line", (sc18.get("out"), sc18.get("held"), sc18["sub"], shown18().index("Seasonal Cider")), (None, None, "apple orange cranberry", 6))
+say18("86 seasonal cider", "18.3"); say18("seasonal cider is now pear ginger", "18.4")
+check("a new flavor puts the row back on with it", (sc18.get("out"), sc18["sub"], sc18.get("held")), (None, "pear ginger", None))
+
+say18("86 fireside cider", "18.5")
+hc18 = row18("Hot Cocktails")
+check("one drink of four: the row stays, without it", (hc18.get("out"), "Fireside" in hc18["sub"], len(c._flavors(hc18))), (None, False, 3))
+out = say18("86 mexican firing squad", "18.6")
+fd18 = row18("Frozen Drinks")
+check("the last drink under a row: the row goes with it", (fd18.get("out"), "Frozen Drinks" in shown18(), "ask your bartender" in said17(out)), (True, False, False))
+say18("mexican firing squad is back", "18.7")
+check("and the row is back when the drink is", (fd18.get("out"), fd18["sub"], "Frozen Drinks" in shown18()), (None, "Mexican Firing Squad", True))
+
+d18["also"].insert(2, {"name": "Hard Seltzer", "sub": "ask your bartender", "price": "$9"})      # a row someone added with nothing under it
+out = say18("<@U0C2GMAT8CD> 86 ask your bartender", "18.8")
+check("'86 ask your bartender' takes off the one row that says it", (row18("Hard Seltzer").get("out"), bool(out and out[0])), (True, True))
+out = say18("<@U0C2GMAT8CD> 86 ask your bartender", "18.9")
+check("and when no row says it: one line, no list of everything pouring, nothing logged for Colby",
+      (bool(said17(out)), "\n" in said17(out).strip(), bool(out and out[0]), len(dms17())), (True, False, False, 0))
+say18("hard seltzer is back", "18.10")
+check("a row that was off with nothing under it comes back as it was", (row18("Hard Seltzer").get("out"), row18("Hard Seltzer")["sub"]), (None, "ask your bartender"))
+say18("86 na kombucha", "18.11")
+check("an N/A line lives on the phone menu, not the wall: it empties as before and is never marked out",
+      (row18("N/A Kombucha").get("out"), row18("N/A Kombucha")["sub"]), (None, "ask your bartender"))
+say18("86 wine", "18.12"); say18("remove wine from also pouring", "18.13")
+check("'remove X from also pouring' still deletes a row for good", row18("Wine"), None)
+
 print("%d passed, %d failed" % (PASS[0], len(FAIL)))
 for f in FAIL:
     print("  FAIL " + f)
