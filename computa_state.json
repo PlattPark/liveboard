@@ -42,8 +42,8 @@
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 1088.0,
-    "pints": 64.0
+    "oz": 1104.0,
+    "pints": 65.0
    },
    "Witbier": {
     "base": "2026-11-30T20:01:02.530Z",
@@ -92,8 +92,8 @@
    },
    "Velvet Ninja": {
     "base": "2026-12-18T19:07:00+00:00",
-    "oz": 926.0,
-    "pints": 52.0
+    "oz": 942.0,
+    "pints": 53.0
    },
    "Kid Decibel": {
     "base": "2026-12-22T00:32:23+00:00",
@@ -101,7 +101,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-22T02:43:35+00:00",
+  "orders_since": "2026-12-22T03:13:47+00:00",
   "pitcher_oz": 160.0,
   "last": {
    "Platty Lite": false,
