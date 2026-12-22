@@ -887,6 +887,90 @@ check("an N/A line lives on the phone menu, not the wall: it empties as before a
 say18("86 wine", "18.12"); say18("remove wine from also pouring", "18.13")
 check("'remove X from also pouring' still deletes a row for good", row18("Wine"), None)
 
+# Bringing a row back must not be a second dead end. Each of these is something a bartender could reasonably type for a row
+# that is off the board; before, the first three got a tick and the row stayed off, or a page about brand-new beers.
+def reset18():
+    d18["also"] = json.loads(json.dumps(ALSO18)); d18["recent"] = []
+def q18():
+    """What the last message put in Colby's queue / DMs: a question the bot can answer itself should add neither."""
+    return len(dms17())
+reset18(); say18("86 seasonal cider", "18.20")
+out = say18("<@U0C2GMAT8CD> seasonal cider to also pouring $10", "18.21")
+sc18 = row18("Seasonal Cider")
+check("'seasonal cider to also pouring $10' for a row that is off: it is back on, with its line and the new price",
+      (sc18.get("out"), sc18["sub"], sc18["price"], sc18.get("held"), "Seasonal Cider" in shown18()), (None, "apple orange cranberry", "$10", None, True))
+reset18(); say18("86 seasonal cider", "18.22")
+out = say18("<@U0C2GMAT8CD> add seasonal cider to also pouring", "18.23")
+sc18 = row18("Seasonal Cider")
+check("'add seasonal cider to also pouring': back on as it was", (sc18.get("out"), sc18["sub"], sc18["price"]), (None, "apple orange cranberry", "$9"))
+reset18(); say18("86 seasonal cider", "18.24")
+qq = []
+real18 = c.slack; c.slack = lambda *a, **k: (_sent17.append((a, k)), {"ok": True})[1]
+try:
+    del _sent17[:]; c._nudged.clear()
+    out = c.handle({"ts": "18.25", "text": "<@U0C2GMAT8CD> add seasonal cider", "user": "U0AQE21GCPN"}, d18, qq, "C0AQ68G7DRB")
+finally:
+    c.slack = real18
+sc18 = row18("Seasonal Cider")
+check("'add seasonal cider': the same, and no lecture about brand-new beers, nothing logged, no DM",
+      (sc18.get("out"), sc18["sub"], "isn't a beer I know" in said17(out), len(qq), len(dms17())), (None, "apple orange cranberry", False, 0, 0))
+reset18(); say18("86 seasonal cider", "18.26")
+say18("<@U0C2GMAT8CD> seasonal cider to also pouring: pear ginger $10", "18.27")
+sc18 = row18("Seasonal Cider")
+check("with a new line and price: on, reading the new line", (sc18.get("out"), sc18["sub"], sc18["price"], sc18.get("held")), (None, "pear ginger", "$10", None))
+reset18(); say18("<@U0C2GMAT8CD> dry cider to also pouring $10", "18.28")
+check("a price for a row that is on changes the price and nothing else", (row18("Dry Cider")["sub"], row18("Dry Cider")["price"], row18("Dry Cider").get("out")), ("2 Towns", "$10", None))
+
+# Two cider rows. "cider" alone means whichever one the sentence can be about; when it could be either, ask - a wrong
+# guess now takes a row off the wall.
+reset18(); say18("86 seasonal cider", "18.30")
+out = say18("cider is back", "18.31")
+check("'cider is back' with one cider off: that one returns, the other is untouched",
+      (row18("Seasonal Cider").get("out"), row18("Seasonal Cider")["sub"], row18("Dry Cider")["sub"], row18("Dry Cider").get("out")), (None, "apple orange cranberry", "2 Towns", None))
+reset18(); say18("86 dry cider", "18.32")
+out = say18("<@U0C2GMAT8CD> 86 cider", "18.33")
+check("'86 cider' with one cider already off: it means the one still on",
+      (row18("Seasonal Cider").get("out"), row18("Dry Cider").get("out"), "already off" in said17(out)), (True, True, False))
+out = say18("<@U0C2GMAT8CD> cider is back", "18.34")
+check("'cider is back' with both off: it asks which, changes nothing, and does not page Colby",
+      (bool(out and out[0]), ":grey_question:" in said17(out), "Dry Cider" in said17(out) and "Seasonal Cider" in said17(out), row18("Dry Cider").get("out"), row18("Seasonal Cider").get("out"), len(dms17())),
+      (False, True, True, True, True, 0))
+say18("dry cider is back", "18.35")
+check("and the answer settles it", (row18("Dry Cider").get("out"), row18("Dry Cider")["sub"], row18("Seasonal Cider").get("out")), (None, "2 Towns", True))
+reset18()
+out = say18("<@U0C2GMAT8CD> 86 cider", "18.36")
+check("'86 cider' with both ciders on: it asks which one and takes neither off",
+      (bool(out and out[0]), ":grey_question:" in said17(out), "Dry Cider" in said17(out) and "Seasonal Cider" in said17(out), len(shown18()), len(dms17())), (False, True, True, 8, 0))
+out = say18("<@U0C2GMAT8CD> 86 dry cider", "18.37")
+check("a row named outright is never a question", (row18("Dry Cider").get("out"), row18("Seasonal Cider").get("out"), said17(out).startswith(":white_check_mark:")), (True, None, True))
+reset18(); say18("86 kombucha", "18.38")
+check("'86 kombucha' still means the hard one, never the N/A line", (row18("Hard Kombucha").get("out"), row18("N/A Kombucha")["sub"]), (True, "On draft from On The Fence Kombucha, Englewood"))
+
+# A row that left because its last drink was 86'd comes back with that drink, not with "ask your bartender".
+reset18(); say18("86 mexican firing squad", "18.40")
+out = say18("frozen drinks are back", "18.41")
+fd18 = row18("Frozen Drinks")
+check("'frozen drinks are back' after its one drink was 86'd: the row returns reading that drink",
+      (fd18.get("out"), fd18["sub"], fd18.get("off"), "Frozen Drinks" in shown18()), (None, "Mexican Firing Squad", None, True))
+reset18()
+for i, t in enumerate(["86 hot honey toddy", "86 fireside cider", "86 alpine aperol cider", "86 candy cane lane"]):
+    say18(t, "18.5%d" % i)
+hc18 = row18("Hot Cocktails")
+check("four drinks 86'd one at a time: the row goes with the last", (hc18.get("out"), "Hot Cocktails" in shown18()), (True, False))
+out = say18("hot cocktails are back", "18.54")
+check("'hot cocktails are back': on with the last one off, and it says in the thread how to return the rest",
+      (hc18.get("out"), hc18["sub"], "Fireside Cider" in said17(out), "\n" in said17(out).strip() or not said17(out).startswith(c.QUIET_OK)), (None, "Candy Cane Lane", True, True))
+say18("fireside cider is back", "18.55")
+check("and each of the others returns to its own place", hc18["sub"], "Fireside Cider \u00b7 Candy Cane Lane")
+
+# "what's pouring" names a row that is off and the words that return it: an 86 is answered with a tick, which says neither.
+reset18()
+out = say18("<@U0C2GMAT8CD> what's pouring", "18.60")
+check("nothing off: the answer does not mention the panel", "Off the Also Pouring panel" in said17(out), False)
+say18("86 seasonal cider", "18.61")
+out = say18("<@U0C2GMAT8CD> what's pouring", "18.62")
+check("a row off: it is named, with how to bring it back", ("Off the Also Pouring panel:* Seasonal Cider" in said17(out), '"seasonal cider is back"' in said17(out)), (True, True))
+
 print("%d passed, %d failed" % (PASS[0], len(FAIL)))
 for f in FAIL:
     print("  FAIL " + f)

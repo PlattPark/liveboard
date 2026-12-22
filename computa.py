@@ -22,8 +22,9 @@ UNDERSTANDS
                                            $5 for pint and $3 for 10oz"); one price works too ("pumpkin is now $5")
   86 fireside cider / fireside cider is back   one drink under an Also Pouring row: off the row / back in its place
   86 seasonal cider / seasonal cider is back   a whole row: off the wall and the phone menu / back in its place with its
-                                           line. A row is also off when its last drink is 86'd. ("remove X from also
-                                           pouring" deletes a row for good.)
+                                           line. A row is also off when its last drink is 86'd. "add seasonal cider" and
+                                           "seasonal cider to also pouring $9" bring it back too. Words that fit two rows
+                                           ("86 cider") get asked which. ("remove X from also pouring" deletes a row for good.)
   na kombucha is now On The Fence ...      the N/A kombucha on the draft line (phone menu, under N/A - not the wall)
   nutorious medal: US Open gold 2026       plaque on the tank + menu line (DIBC etc. = record only)
   take the bronze off nutorious wall       older medal steps down to the menu line
@@ -379,6 +380,10 @@ def set_flavors(it, flavors):
 #   "out"   true: the wall and the phone menu do not draw the row. It keeps its place, its price and its "held" line.
 # and is drawn again when it, or a drink of its own, is back, or when someone says what is on now. "ask your bartender"
 # is left for a row that was added with nothing under it.
+# Coming back must not be a second dead end: "seasonal cider is back", "add seasonal cider" and "seasonal cider to also
+# pouring $9" all return a row that is off, reading what it read when it left (bring_back). And because a wrong guess
+# now takes a row off the wall, words that fit two rows ("86 cider" with both ciders on, "cider is back" with both off)
+# are asked about instead of landing on the first one in the list (rows_meant).
 def take_off(row, flavor):
     have = _flavors(row)
     if not row.get("off"):
@@ -412,10 +417,33 @@ def held_row(name, lst):
     side = match_also(name, lst)
     return side if side is not None and side.get("held") and not _flavors(side) else None
 
-def out_row(name, lst):
-    """The row these words mean, if it is off the board."""
-    side = match_also(name, lst)
-    return side if side is not None and side.get("out") else None
+def rows_meant(name, lst):
+    """Every row these words could mean: one when a row is named outright ("dry cider"), both ciders for "cider".
+
+    match_also() takes the first row that fits. That was harmless while an 86 only blanked a row's line; now that it
+    takes the row off the wall, "86 cider" with two cider rows on has to ask, and "cider is back" has to mean the one
+    that is off."""
+    hits = [x for x in lst if match_also(name, [x]) is x]
+    said = na_core(name) if says_na(name) else (name or "")
+    q = norm(re.sub(r"^(?:the|our|new)\s+", "", said.strip(), flags=re.I))
+    exact = [x for x in hits if norm(na_core(x.get("name", "")) if x.get("na") else x.get("name", "")) == q]
+    return exact[:1] or hits
+
+def off_rows(name, lst):
+    """The rows these words could mean that are off the board."""
+    return [x for x in rows_meant(name, lst) if x.get("out")]
+
+def bring_back(row):
+    """A row that is off the board goes back on, reading what it read when it left: its "held" line if the row was
+    86'd whole, or the last drink 86'd from it if that is how it emptied. Returns how: "held", "last" or "bare"."""
+    how = "bare"
+    if not _flavors(row):
+        if row.get("held"):
+            row["sub"] = row["held"]; how = "held"
+        elif row.get("off"):
+            put_back(row, row["off"][0]); how = "last"
+    row.pop("held", None); row.pop("out", None)
+    return how
 
 def forget_off(row):
     for k in ("off", "order", "held", "out"):
@@ -1284,8 +1312,12 @@ def handle_one(msg, data, queue, channel, action, item, extra):
             else:
                 reply = ":grey_question: Nothing on the panel says _ask your bartender_ right now."
         elif not reply and match_also(item, data.get("also") if isinstance(data.get("also"), list) else ALSO_DEFAULT):
-            side = match_also(item, also_list(data))
-            if side.get("out"):
+            meant = rows_meant(item, also_list(data))
+            on = [x for x in meant if not x.get("out")]          # "86 cider" with one cider already off means the other
+            side = on[0] if on else meant[0]
+            if len(on) > 1:
+                reply = ":grey_question: Which one - %s? Say _\"86 %s\"_." % (" or ".join("*%s*" % x["name"] for x in on), on[0]["name"].lower())
+            elif side.get("out"):
                 reply = ":information_source: *%s* is already off the board. Say _\"%s is back\"_ when it returns." % (side["name"], side["name"].lower())
             else:
                 if _flavors(side):
@@ -1341,19 +1373,28 @@ def handle_one(msg, data, queue, channel, action, item, extra):
                 reply = ":beer: *%s* is pouring -%s" % (already["name"], lvl)
             else:
                 reply = ":beer: *%s* is already pouring - nothing to do. Add a level to update it: _\"%s is back on, 6bbl in a 10bbl\"_." % (already["name"], already["name"])
+        elif len(off_rows(item, side_rows)) > 1:             # "cider is back" with both ciders off
+            off = off_rows(item, side_rows)
+            reply = ":grey_question: Which one is back - %s? Say _\"%s is back\"_." % (" or ".join("*%s*" % x["name"] for x in off), off[0]["name"].lower())
+        elif off_rows(item, side_rows):
+            side = off_rows(item, side_rows)[0]              # "seasonal cider is back": off the board, and it remembers its line
+            how = bring_back(side)
+            change = "also pouring: %s back" % side["name"]
+            if how == "last" and side.get("off"):            # it emptied one drink at a time: only the last of them is assumed back
+                reply = (":information_source: *%s* is back on the board reading _%s_. Still 86'd from it: %s - say _\"%s is back\"_ for each one that is."
+                         % (side["name"], side["sub"], " \u00b7 ".join(side["off"]), side["off"][0].lower()))
+            elif how == "bare":
+                reply = (":white_check_mark: *%s* is back on the board - say _\"%s is now <flavor>\"_ to put what's pouring under it."
+                         % (side["name"], side["name"].lower()))
+            else:
+                reply = ":white_check_mark: *%s* is back - %s reads _%s_ again." % (side["name"], where_it_shows(side), side["sub"])
+            reply += square_aside(side["name"], back=True)
         elif held_row(item, side_rows):
-            side = held_row(item, side_rows)                 # "hot cocktails are back": the row was 86'd whole and remembers its line
+            side = held_row(item, side_rows)                 # an N/A line that was emptied: it was never off the wall, it only lost its line
             side["sub"] = side.pop("held")
             side.pop("out", None)
             change = "also pouring: %s back" % side["name"]
             reply = ":white_check_mark: *%s* is back - %s reads _%s_ again." % (side["name"], where_it_shows(side), side["sub"])
-            reply += square_aside(side["name"], back=True)
-        elif out_row(item, side_rows):
-            side = out_row(item, side_rows)                  # off the board with no line of its own to restore
-            side.pop("out", None)
-            change = "also pouring: %s back" % side["name"]
-            reply = (":white_check_mark: *%s* is back on the board%s." % (side["name"], (" - it reads _%s_" % side["sub"]) if _flavors(side) else
-                     (" - say _\"%s is now <flavor>\"_ to put what's pouring under it" % side["name"].lower())))
             reply += square_aside(side["name"], back=True)
         elif not match_also(item, side_rows) and match_off(item, side_rows)[0]:
             row, fl = match_off(item, side_rows)             # "fireside cider is back": one drink that was 86'd from its row
@@ -1518,6 +1559,9 @@ def handle_one(msg, data, queue, channel, action, item, extra):
         lines = ["%s%s" % (b["name"], (" (last keg)" if b.get("sash") == "last keg" else "") + (" :star:" if b.get("pick") else "") + medal_tag(b))
                  for b in beers]
         reply = ":beers: *%d on the wall:* %s\nLast change: %s" % (len(beers), " \u00b7 ".join(lines), data.get("updatedBy", "?"))
+        gone = [x["name"] for x in (data.get("also") if isinstance(data.get("also"), list) else []) if x.get("out")]
+        if gone:                                             # the tick an 86 gets does not say how a row returns: say it here
+            reply += "\n:zzz: *Off the Also Pouring panel:* %s - say _\"%s is back\"_ when it returns." % (" \u00b7 ".join(gone), gone[0].lower())
         if square and square.enabled():
             try:
                 so = square.status()
@@ -1601,11 +1645,15 @@ def handle_one(msg, data, queue, channel, action, item, extra):
         lst = also_list(data); it = match_also(item, lst)
         sub = (extra or {}).get("sub") or ""; price = (extra or {}).get("price")
         if it:
+            returned = False
             if sub:
                 it["sub"] = sub; forget_off(it)
+            elif it.get("out"):                              # Dec 22 2026: "seasonal cider to also pouring $9" for a row that is
+                bring_back(it); returned = True              # off the board got a tick and stayed off. It means: put it on.
             if price: it["price"] = "$" + price.replace(" ", "")
-            change = "also pouring: ~%s" % it["name"]
-            reply = ":pencil2: *%s* updated on Also Pouring: _%s_ %s" % (it["name"], it.get("sub", ""), it.get("price", ""))
+            change = ("also pouring: %s back" if returned else "also pouring: ~%s") % it["name"]
+            reply = ((":white_check_mark: *%s* is back on Also Pouring: _%s_ %s" if returned else ":pencil2: *%s* updated on Also Pouring: _%s_ %s")
+                     % (it["name"], it.get("sub", ""), it.get("price", "")))
         else:
             new = {"name": item.strip(), "sub": sub, "price": ("$" + price.replace(" ", "")) if price else ""}
             lst.append(new); change = "also pouring: +%s" % new["name"]
@@ -1807,8 +1855,10 @@ def handle_one(msg, data, queue, channel, action, item, extra):
                         ("\n" + beer["note"]) if beer.get("note") else "",
                         ("I assumed: %s.\n" % "; ".join(assumed)) if assumed else ""))
 
-    elif action == "add" and (match_beer(item, recent) or match_beer(item, beers)):
-        # "re add tropical snow dance" / "add Oktoberfest back to the menu": it's a restore, not a new beer
+    elif action == "add" and (match_beer(item, recent) or match_beer(item, beers)
+                              or off_rows(item, data.get("also") if isinstance(data.get("also"), list) else [])):
+        # "re add tropical snow dance" / "add Oktoberfest back to the menu": it's a restore, not a new beer.
+        # Dec 22 2026: the same for an Also Pouring row that is off the board ("add seasonal cider").
         ex = extra if isinstance(extra, dict) else {}
         return handle_one(msg, data, queue, channel, "back", item, ex.get("line") or msg.get("text", ""))
 
