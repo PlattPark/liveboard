@@ -255,6 +255,8 @@ function festOverride(s){
     return out;
   }catch(e){ console.warn('wire medals', e); return []; } })();
   const LORE=[
+    /* tip notice (Dec 22 2026): same facts as the counter sign, menus and receipt. If the tip policy changes, change all of them. */
+    'tips are shared \u00b7 our tasting room staff are required to share tips with our kitchen staff \u00b7 the kitchen gets an amount equal to <em>15%</em> of food sales \u00b7 the rest goes to our tasting room staff',
 
     'every beer pours in a 10oz too \u00b7 just ask', 'this room sold antique cash registers \u2014 then the tanks moved in',
     "GABF <em>silver</em> our very first year \u2014 Gump's Vienna Lager",
