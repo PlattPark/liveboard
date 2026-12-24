@@ -1,7 +1,7 @@
 {
  "_comment": "What's pouring at Platt Park. The board AND the menu both read this file - edit here, nothing else. 'note' is the menu tasting line; 'remainingOz' drives the tank fill. 'medals' = [{comp, level, year, show}]: show 'wall' = plaque on the tank + menu line (GABF / US Open / State Fair / World Beer Cup / Brewers Cup), 'menu' = menu line only, 'site' = record only (DIBC and other points-based comps - never the wall or the menu). Computa: 'nutorious medal: US Open gold 2026' / 'take the bronze off nutorious wall'.",
- "updated": "2026-12-24T05:20:11+00:00",
- "updatedBy": "kegs by the register: Kid Decibel 249 oz",
+ "updated": "2026-12-24T18:54:01+00:00",
+ "updatedBy": "86 Kid Decibel",
  "beers": [
   {
    "id": "platty-lite",
@@ -244,7 +244,9 @@
    "levelAt": "2026-12-18T19:07:00+00:00",
    "tappedAt": 1797620820399,
    "wall": "Schwarzbier · dark lager"
-  },
+  }
+ ],
+ "recent": [
   {
    "id": "kid-decibel",
    "name": "Kid Decibel",
@@ -263,10 +265,9 @@
    "levelAt": "2026-12-24T05:20:11+00:00",
    "tappedAt": 1797621587509,
    "wall": "West Coast Lager · Collab w/ Goldspot",
-   "sash": "last keg"
-  }
- ],
- "recent": [
+   "sash": "last keg",
+   "offSince": "2026-12-24"
+  },
   {
    "id": "verboten-stealth-haze",
    "name": "Verboten Stealth Haze",
@@ -500,27 +501,6 @@
    "wall": "Märzen · toasty, clean",
    "sash": "last keg",
    "offSince": "2026-10-07"
-  },
-  {
-   "id": "kakou",
-   "name": "KĀKOU",
-   "style": "Golden Stout · Nitro",
-   "abv": 5.8,
-   "price10": 5.25,
-   "price": 8.5,
-   "rating": 3.9,
-   "vessel": "tank10",
-   "vesselLabel": "10 BBL",
-   "color": "#dfa93c",
-   "colorTop": "#eec468",
-   "remainingOz": 1267,
-   "tappedDaysAgo": 8,
-   "note": "coffee, pineapple & coconut",
-   "adjuncts": [
-    "lactose"
-   ],
-   "wall": "Golden Stout w/ coconut, coffee & pineapple",
-   "offSince": "2026-09-30"
   }
  ],
  "hours": {
