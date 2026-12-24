@@ -37,8 +37,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 720.0,
-    "pints": 45.0
+    "oz": 752.0,
+    "pints": 47.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
@@ -52,8 +52,8 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 1012.0,
-    "pints": 63.0
+    "oz": 1044.0,
+    "pints": 65.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -62,8 +62,8 @@
    },
    "Phaded": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 538.0,
-    "pints": 29.0
+    "oz": 554.0,
+    "pints": 30.0
    },
    "Half Acre Waybird": {
     "base": "2026-11-21T22:07:10+00:00",
@@ -101,7 +101,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-24T01:05:28+00:00",
+  "orders_since": "2026-12-24T01:35:56+00:00",
   "pitcher_oz": 224.0,
   "last": {
    "Platty Lite": false,
