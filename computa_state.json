@@ -101,8 +101,8 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-24T05:20:11+00:00",
-  "pitcher_oz": 352.0,
+  "orders_since": "2026-12-24T17:05:35+00:00",
+  "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
    "Astronaut Amber": false,
@@ -115,7 +115,7 @@
    "Velvet Ninja": false,
    "Kid Decibel": false
   },
-  "sales_posted": "2026-12-23"
+  "sales_posted": "2026-12-24"
  },
  "cellar": {
   "applied": "December 26|wk 3|2026-12-21T19:49:46.801Z",
