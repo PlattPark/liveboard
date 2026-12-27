@@ -52,8 +52,8 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 2410.0,
-    "pints": 146.0
+    "oz": 2474.0,
+    "pints": 150.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -62,8 +62,8 @@
    },
    "Phaded": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 1194.0,
-    "pints": 70.0
+    "oz": 1226.0,
+    "pints": 72.0
    },
    "Half Acre Waybird": {
     "base": "2026-11-21T22:07:10+00:00",
@@ -72,8 +72,8 @@
    },
    "Plattmosphere": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 3014.0,
-    "pints": 184.0
+    "oz": 3110.0,
+    "pints": 190.0
    },
    "Platt Park Porter": {
     "base": "2026-12-21T19:35:18.958Z",
@@ -101,7 +101,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-27T17:13:24+00:00",
+  "orders_since": "2026-12-27T19:16:26+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
