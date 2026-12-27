@@ -1,7 +1,7 @@
 {
  "_comment": "What's pouring at Platt Park. The board AND the menu both read this file - edit here, nothing else. 'note' is the menu tasting line; 'remainingOz' drives the tank fill. 'medals' = [{comp, level, year, show}]: show 'wall' = plaque on the tank + menu line (GABF / US Open / State Fair / World Beer Cup / Brewers Cup), 'menu' = menu line only, 'site' = record only (DIBC and other points-based comps - never the wall or the menu). Computa: 'nutorious medal: US Open gold 2026' / 'take the bronze off nutorious wall'.",
- "updated": "2026-12-24T18:54:01+00:00",
- "updatedBy": "86 Kid Decibel",
+ "updated": "2026-12-27T21:12:07+00:00",
+ "updatedBy": "also pouring: -Seasonal Cider; also pouring: +Seasonal Cider",
  "beers": [
   {
    "id": "platty-lite",
@@ -546,13 +546,6 @@
    "price": "$12"
   },
   {
-   "name": "Seasonal Cider",
-   "sub": "ask your bartender",
-   "price": "$9",
-   "held": "apple orange cranberry",
-   "out": true
-  },
-  {
    "name": "Hard Kombucha",
    "sub": "hibiscus lemonade",
    "price": "$9"
@@ -561,6 +554,11 @@
    "name": "N/A Kombucha",
    "sub": "On draft from On The Fence Kombucha, Englewood",
    "na": true
+  },
+  {
+   "name": "Seasonal Cider",
+   "sub": "Two Towns Huckleberry",
+   "price": "$9"
   }
  ],
  "card": {
