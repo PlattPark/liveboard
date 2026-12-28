@@ -37,7 +37,7 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 2034.0,
+    "oz": 2044.0,
     "pints": 125.0
    },
    "Grandma's Pumpkin Pie": {
@@ -51,9 +51,9 @@
     "pints": 238.0
    },
    "Tropical Snow Dance": {
-    "base": "2026-12-21T19:35:18.958Z",
-    "oz": 2954.0,
-    "pints": 180.0
+    "base": "2026-12-28T20:09:30+00:00",
+    "oz": 0,
+    "pints": 0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -72,13 +72,13 @@
    },
    "Plattmosphere": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 3690.0,
-    "pints": 225.0
+    "oz": 3732.0,
+    "pints": 227.0
    },
    "Platt Park Porter": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 1126.0,
-    "pints": 62.0
+    "oz": 1152.0,
+    "pints": 63.0
    },
    "Verboten Stealth Haze": {
     "base": "2026-12-21T05:12:04+00:00",
@@ -87,13 +87,13 @@
    },
    "Belle Luci": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 1718.0,
-    "pints": 103.0
+    "oz": 1734.0,
+    "pints": 104.0
    },
    "Velvet Ninja": {
     "base": "2026-12-18T19:07:00+00:00",
-    "oz": 2426.0,
-    "pints": 134.0
+    "oz": 2458.0,
+    "pints": 136.0
    },
    "Kid Decibel": {
     "base": "2026-12-24T05:20:11+00:00",
@@ -101,7 +101,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-28T19:58:54+00:00",
+  "orders_since": "2026-12-28T20:14:21+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
