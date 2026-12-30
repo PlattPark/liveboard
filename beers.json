@@ -36,7 +36,7 @@
    "style": "American Amber",
    "abv": 5.3,
    "price10": 5.5,
-   "price": 7.5,
+   "price": 8,
    "rating": 3.51,
    "vessel": "tank20",
    "vesselLabel": "20 BBL",
@@ -98,7 +98,7 @@
    "style": "Witbier / Blanche",
    "abv": 4.3,
    "price10": 5.5,
-   "price": 7.5,
+   "price": 8,
    "rating": 3.6,
    "vessel": "tank10",
    "vesselLabel": "10 BBL",
@@ -142,7 +142,7 @@
    "name": "Phaded",
    "style": "Pale Ale",
    "abv": 5.4,
-   "price": 7.5,
+   "price": 8,
    "price10": 5.5,
    "vessel": "tank10",
    "vesselLabel": "10 BBL",
@@ -518,37 +518,37 @@
   {
    "name": "Hot Cocktails",
    "sub": "Hot Honey Toddy · Fireside Cider · Alpine Aperol Cider · Candy Cane Lane",
-   "price": "$10–12"
+   "price": "$10–13"
   },
   {
    "name": "Dry Cider",
    "sub": "2 Towns",
-   "price": "$9"
+   "price": "$9.50"
   },
   {
    "name": "Hard Italian Soda",
    "sub": "Bravazzi Lemonata",
-   "price": "$9"
+   "price": "$9.50"
   },
   {
    "name": "Wine",
    "sub": "red · white · rosé",
-   "price": "$9–11"
+   "price": "$9.50–11"
   },
   {
    "name": "Transfusion",
    "sub": "Seasonal cider draft",
-   "price": "$12"
+   "price": "$13"
   },
   {
    "name": "Frozen Drinks",
    "sub": "Mexican Firing Squad",
-   "price": "$12"
+   "price": "$13"
   },
   {
    "name": "Hard Kombucha",
    "sub": "hibiscus lemonade",
-   "price": "$9"
+   "price": "$9.50"
   },
   {
    "name": "N/A Kombucha",
@@ -558,7 +558,7 @@
   {
    "name": "Seasonal Cider",
    "sub": "Two Towns Huckleberry",
-   "price": "$9"
+   "price": "$9.50"
   }
  ],
  "card": {
