@@ -37,8 +37,8 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 568.0,
-    "pints": 33.0
+    "oz": 584.0,
+    "pints": 34.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
@@ -101,7 +101,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-30T20:01:16+00:00",
+  "orders_since": "2026-12-30T20:31:52+00:00",
   "pitcher_oz": 96.0,
   "last": {
    "Platty Lite": false,
