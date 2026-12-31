@@ -22,8 +22,8 @@
   "ledger": {
    "Platty Lite": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 1256.0,
-    "pints": 58.0
+    "oz": 1272.0,
+    "pints": 59.0
    },
    "Astronaut Amber": {
     "base": "2026-12-28T20:41:27.206Z",
@@ -101,7 +101,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-31T17:05:22+00:00",
+  "orders_since": "2026-12-31T18:33:27+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
