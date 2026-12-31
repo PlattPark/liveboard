@@ -22,13 +22,13 @@
   "ledger": {
    "Platty Lite": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 1214.0,
-    "pints": 56.0
+    "oz": 1256.0,
+    "pints": 58.0
    },
    "Astronaut Amber": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 574.0,
-    "pints": 34.0
+    "oz": 590.0,
+    "pints": 35.0
    },
    "Nutorious": {
     "base": "2026-11-16T19:58:54.111Z",
@@ -37,13 +37,13 @@
    },
    "Madagascar Dream": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 906.0,
-    "pints": 52.0
+    "oz": 922.0,
+    "pints": 53.0
    },
    "Grandma's Pumpkin Pie": {
     "base": "2026-12-14T18:58:52.680Z",
-    "oz": 1968.0,
-    "pints": 115.0
+    "oz": 1984.0,
+    "pints": 116.0
    },
    "Witbier": {
     "base": "2026-11-30T20:01:02.530Z",
@@ -52,8 +52,8 @@
    },
    "Tropical Snow Dance": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 2204.0,
-    "pints": 128.0
+    "oz": 2268.0,
+    "pints": 132.0
    },
    "Nadare": {
     "base": "2026-11-20T19:20:08+00:00",
@@ -62,8 +62,8 @@
    },
    "Phaded": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 682.0,
-    "pints": 42.0
+    "oz": 794.0,
+    "pints": 49.0
    },
    "Half Acre Waybird": {
     "base": "2026-11-21T22:07:10+00:00",
@@ -72,13 +72,13 @@
    },
    "Plattmosphere": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 1966.0,
-    "pints": 121.0
+    "oz": 1998.0,
+    "pints": 123.0
    },
    "Platt Park Porter": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 314.0,
-    "pints": 19.0
+    "oz": 330.0,
+    "pints": 20.0
    },
    "Verboten Stealth Haze": {
     "base": "2026-12-21T05:12:04+00:00",
@@ -87,13 +87,13 @@
    },
    "Belle Luci": {
     "base": "2026-12-21T19:35:18.958Z",
-    "oz": 2932.0,
-    "pints": 177.0
+    "oz": 3060.0,
+    "pints": 185.0
    },
    "Velvet Ninja": {
     "base": "2026-12-18T19:07:00+00:00",
-    "oz": 2974.0,
-    "pints": 167.0
+    "oz": 3006.0,
+    "pints": 169.0
    },
    "Kid Decibel": {
     "base": "2026-12-24T05:20:11+00:00",
@@ -101,8 +101,8 @@
     "pints": 0
    }
   },
-  "orders_since": "2026-12-31T04:49:46+00:00",
-  "pitcher_oz": 448.0,
+  "orders_since": "2026-12-31T05:20:05+00:00",
+  "pitcher_oz": 480.0,
   "last": {
    "Platty Lite": false,
    "Astronaut Amber": false,
