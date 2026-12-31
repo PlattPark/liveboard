@@ -938,11 +938,14 @@ def _aka(b):
         return []
     return [norm(a) for a in aka if isinstance(a, str) and norm(a)]
 
+# Dec 31 2026: "86 pistachio 4 packs" is about the fridge, not the tap - it goes to the register, never to a tank.
+TO_GO_RE = re.compile(r"\b(?:\d+|four|six)\s*-?\s*p(?:ac)?ks?\b", re.I)
+
 def match_beers(item, pool):
     """All plausible matches. Exact name wins; then a beer's own 'aka'; then substring; then a close typo
     ('chelas', 'nadara', 'platy') against the whole name or any word of it."""
     t = norm(item)
-    if not t:
+    if not t or TO_GO_RE.search(item or ""):
         return []
     exact = [b for b in pool if norm(b.get("name","")) == t or norm(b.get("id","")) == t]
     if exact:

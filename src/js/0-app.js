@@ -344,7 +344,27 @@ function renderAlso(list){
   // Seven one-line rows are what fits above the ranger at his full size (a row is about 69px, an extra line 22).
   // Past that the rows close up a little (css: .side.tight) before he has to give up any height (7-seat.js).
   side.classList.toggle('tight', list.length*69 + more*22 > 500);
+  snugRows();
 }
+
+/* Dec 31 2026: the prices went from "$9" to "$9.50", which left less room beside them: "Two Towns Huckleberry" and
+   "red, white, rose" each wrapped to a second line, the card grew, and the ranger shrank to 69% to stay out of it.
+   When the card is already tight, a row that wraps gets slightly smaller type (css: .snug) - but only where that
+   puts it back on one line. Measured again once the fonts are in, since the fallback font is a different width. */
+function snugRows(){
+  var side = document.getElementById('side'); if(!side) return;
+  Array.prototype.forEach.call(side.querySelectorAll('.s-item'), function(it){
+    it.classList.remove('snug');
+    if(!side.classList.contains('tight') || it.classList.contains('listed') || it.classList.contains('frozen')) return;
+    var fl = it.querySelector('.s-flavor'); if(!fl) return;
+    var one = parseFloat(getComputedStyle(fl).lineHeight) || 22;
+    if(fl.offsetHeight < one*1.5) return;
+    it.classList.add('snug');
+    if(fl.offsetHeight >= one*1.5) it.classList.remove('snug');
+  });
+  if(window.__seatRanger) window.__seatRanger();
+}
+try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(snugRows); }catch(e){}
 
 let _tapSeen = null;   // a changed file has to look the same on two checks in a row before the wall acts on it
 async function checkTaps(){

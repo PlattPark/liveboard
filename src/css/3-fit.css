@@ -109,6 +109,9 @@ body.bn .ranger{transform:translate(257px,72px)}
 .side.tight{padding-top:13px;padding-bottom:12px}
 .side.tight .s-item{padding:4px 0 5px}
 .side.tight .s-foot{margin-top:8px}
+.side.tight .s-item.snug .s-row{gap:6px}
+.side.tight .s-item.snug .s-flavor{font-size:17px;white-space:normal}
+.side.tight .s-item.snug .s-price{font-size:22px}
 /* Nov 6 2026: the fitter (4-fittext.js) scales a price tag to its card - a transform needs a block-level box */
 .plate .price .tag{display:inline-block;white-space:nowrap}
 

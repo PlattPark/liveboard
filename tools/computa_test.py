@@ -971,6 +971,16 @@ say18("86 seasonal cider", "18.61")
 out = say18("<@U0C2GMAT8CD> what's pouring", "18.62")
 check("a row off: it is named, with how to bring it back", ("Off the Also Pouring panel:* Seasonal Cider" in said17(out), '"seasonal cider is back"' in said17(out)), (True, True))
 
+# Dec 30 2026: "pistachio cream ale is back on tap" was answered "already in stock at the register" and Nutorious stayed
+# off the wall for a day: nothing tied the name everyone uses to the name on the tank. beers.json carries it as "aka".
+nut19 = {"id": "nutorious", "name": "Nutorious", "style": "Pistachio Cream Ale", "price": 8.5, "price10": 6.25, "vessel": "tank10",
+         "vesselLabel": "10 BBL", "remainingOz": 5158, "offSince": "2026-11-30", "aka": ["Pistachio", "Pistachio Cream Ale", "Pistachio Cream"]}
+d18["beers"] = [b for b in d18["beers"] if b["name"] != "Nutorious"]; d18["recent"] = [nut19]
+say18("<@U0C2GMAT8CD> pistachio cream ale is back on tap", "19.0")
+check("'pistachio cream ale is back on tap': Nutorious is on the wall", [b["name"] for b in d18["beers"] if b["name"] == "Nutorious"], ["Nutorious"])
+check("a 4-pack is never the tap", [c.match_beers(t, d18["beers"]) for t in ("pistachio 4 packs", "pistachio 4-pack", "nutorious four packs")], [[], [], []])
+check("and the tap is still found by either name", [c.match_beer(t, d18["beers"])["name"] for t in ("pistachio", "nutorious", "the pistachio keg")], ["Nutorious"] * 3)
+
 print("%d passed, %d failed" % (PASS[0], len(FAIL)))
 for f in FAIL:
     print("  FAIL " + f)
