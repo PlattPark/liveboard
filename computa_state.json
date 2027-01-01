@@ -32,8 +32,8 @@
    },
    "Nutorious": {
     "base": "2026-12-31T16:47:04+00:00",
-    "oz": 660.0,
-    "pints": 38.0
+    "oz": 676.0,
+    "pints": 39.0
    },
    "Madagascar Dream": {
     "base": "2026-12-28T20:41:27.206Z",
@@ -72,7 +72,7 @@
    },
    "Plattmosphere": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 2972.0,
+    "oz": 2982.0,
     "pints": 182.0
    },
    "Platt Park Porter": {
@@ -101,7 +101,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2027-01-01T17:05:25+00:00",
+  "orders_since": "2027-01-01T18:52:30+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
