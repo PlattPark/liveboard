@@ -238,5 +238,12 @@
   "action": "remove_unmatched",
   "item": "ask your bartender",
   "text": "<@U0C2GMAT8CD> 86 ask your bartender"
+ },
+ {
+  "ts": "1798846580.224919",
+  "action": "report",
+  "item": "Someone just told me it says we are closed on google, probably too late to change today",
+  "text": "Someone just told me it says we are closed on google, probably too late to change today",
+  "logged": "2027-01-01 23:36"
  }
 ]
