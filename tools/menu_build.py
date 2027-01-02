@@ -320,6 +320,22 @@ def register_price(template, by):
         return None
 
 
+# Jan 1 2027: a price written inside a description ("Two for $14." under the pretzel) followed nothing, so it would have
+# stayed put when the single went up. (pattern around the price, register button); no live button = left as written.
+DESC_PRICES = [(r"(?<=Two for )\$\d+(?:\.\d+)?", "{Two Pretzels}")]
+
+
+def desc_prices(s, by):
+    notes = []
+    for pat, template in DESC_PRICES:
+        reg = register_price(template, by)
+        m = re.search(pat, s)
+        if reg and m and m.group(0) != reg:
+            s = s[:m.start()] + reg + s[m.end():]
+            notes.append("%s price in a description updated from the register: %s -> %s" % (template.strip("{}"), m.group(0), reg))
+    return s, notes
+
+
 def price_check(menu_html, items, skip_names):
     """Every priced line, against the register button(s) it is linked to (LINKS, else the same name)."""
     by = {}
@@ -525,6 +541,8 @@ def main():
                 for a, b, name, shown, reg in sorted(diffs, reverse=True):
                     s = s[:a] + reg + s[b:]
                 notes.append("prices updated from the register: " + "; ".join("%s %s -> %s" % (n, sh, r) for _, _, n, sh, r in diffs))
+            s, moved = desc_prices(s, by) if MODE == "apply" else (s, [])
+            notes += moved
             report = sorted(["%s: menu %s, register %s" % (n, sh, r) for _, _, n, sh, r in diffs])
             key = hashlib.sha1(json.dumps([report if MODE != "apply" else [], sorted(unmatched), wall_fix]).encode()).hexdigest()
             if key != state.get("report_key"):
