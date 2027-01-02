@@ -27,13 +27,13 @@
    },
    "Astronaut Amber": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 1006.0,
-    "pints": 59.0
+    "oz": 1038.0,
+    "pints": 61.0
    },
    "Nutorious": {
     "base": "2026-12-31T16:47:04+00:00",
-    "oz": 734.0,
-    "pints": 42.0
+    "oz": 750.0,
+    "pints": 43.0
    },
    "Madagascar Dream": {
     "base": "2026-12-28T20:41:27.206Z",
@@ -62,8 +62,8 @@
    },
    "Phaded": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 1332.0,
-    "pints": 82.0
+    "oz": 1348.0,
+    "pints": 83.0
    },
    "Half Acre Waybird": {
     "base": "2026-11-21T22:07:10+00:00",
@@ -77,8 +77,8 @@
    },
    "Platt Park Porter": {
     "base": "2026-12-28T20:41:27.206Z",
-    "oz": 670.0,
-    "pints": 40.0
+    "oz": 686.0,
+    "pints": 41.0
    },
    "Verboten Stealth Haze": {
     "base": "2026-12-21T05:12:04+00:00",
@@ -101,7 +101,7 @@
     "pints": 0
    }
   },
-  "orders_since": "2027-01-02T02:24:30+00:00",
+  "orders_since": "2027-01-02T03:05:06+00:00",
   "pitcher_oz": 0,
   "last": {
    "Platty Lite": false,
